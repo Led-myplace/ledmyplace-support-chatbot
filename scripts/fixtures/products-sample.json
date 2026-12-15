@@ -1,0 +1,55 @@
+{
+  "_note": "Trimmed excerpt of https://www.ledmyplace.com/products.json captured 2026-12-15, used only to test scripts/build-catalog.mjs offline.",
+  "products": [
+    {
+      "id": 16271917973873,
+      "title": "UFO LED High Bay Light, 150W/200W/240W Selectable, 4000K/5000K/5700K, 12.1\"Dia x 4.6\"",
+      "handle": "ufo-round-led-high-bay-light-hb08",
+      "body_html": "<p>The UFO High Bay HB08 is a slim LED high bay for warehouses, garages, gymnasiums, industrial and manufacturing spaces. At 240W, light output is 40,800 lumens (±10%), with an efficacy of 170 lm/W, a 90° beam angle and 0–10V dimming.</p>\n<h3>Key Features</h3>\n<ul>\n<li>Selectable wattage: 240W / 200W / 150W</li>\n<li>Electrical: AC 120–277V, 50/60 Hz, 0–10V dimming, power factor ≥0.9, THD &lt;20%</li>\n<li>Certifications: UL, DLC</li>\n</ul>\n<p> </p>\n<h3>SPECIFICATIONS</h3>\n<table style=\"width:100%\"><tbody><tr><td>Beam Angle</td><td>90°</td><td>SKU</td><td>1PK: HB08-ORE-240W-3CCT.1PK<br>10PK: HB08-ORE-240W-3CCT.10PK</td></tr><tr><td>IP Rating</td><td>IP65, wet-location rated</td><td>Voltage</td><td>AC 120–277V</td></tr></tbody></table>",
+      "vendor": "ORE lighting",
+      "product_type": "LED UFO High Bay",
+      "tags": ["240W", "5 Years", "DLC", "DLC Premium Listed", "IP65", "LED high bay", "UF006", "UL listed", "warehouse lighting"],
+      "variants": [
+        {"title": "1-Pack", "sku": "HB08-ORE-240W-3CCT.1PK", "price": "99.99", "compare_at_price": "119.99", "available": true},
+        {"title": "10-Pack", "sku": "HB08-ORE-240W-3CCT.10PK", "price": "849.99", "compare_at_price": "1099.99", "available": false}
+      ]
+    },
+    {
+      "id": 15226737787249,
+      "title": "VALENCIA 52 inch 5-Blade Ceiling Fan with Pull Chain - Silver",
+      "handle": "valencia-52-inch-5-blade-ceiling-fan-with-pull-chain-silver",
+      "body_html": "<ul><li><a title=\"Specifications\" href=\"https://cdn.shopify.com/s/files/1/0255/9374/1383/files/CFP525E2-L11-SJ-1.pdf?v=1705104341\" target=\"_blank\">Specification Sheet &gt;&gt;</a></li></ul>",
+      "vendor": "Carro",
+      "product_type": "Ceiling Fan",
+      "tags": ["5 Blades", "52\"", "new products", "pull chain", "silver"],
+      "variants": [
+        {"title": "Default Title", "sku": "CFP525E2-L11-SJ-1", "price": "244.57", "compare_at_price": "388.87", "available": false}
+      ]
+    },
+    {
+      "id": 15436296192369,
+      "title": "6.5″W x 10″H x 8″E Burnished Brass Wall Sconce with Frosted White Acrylic Shade and E26 Rocker-Switch Light - 4 Pack",
+      "handle": "6-5-w-x-10-h-x-8-e-burnished-brass-wall-sconce-with-frosted-white-acrylic-shade-and-e26-rocker-switch-light",
+      "body_html": "",
+      "vendor": "ivanees/Wen Lighting",
+      "product_type": "LED Wall Sconces",
+      "tags": ["Hotel Guest Room Lighting", "IVA-W502-RM-BB.1pk", "LED Wall Sconce", "Wall Sconce"],
+      "variants": [
+        {"title": "Default Title", "sku": "IVA-W502-RM-BB.4pk", "price": "189.00", "compare_at_price": "300.51", "available": true}
+      ]
+    },
+    {
+      "id": 16029773300081,
+      "title": "8FT LED Tube Light, 30W/40W/50W Selectable, 6CCT Selectable, 7510 Lumens, Milky Lens, ETL & DLC",
+      "handle": "t8-8ft-led-tube-bulb-30w-40w-50w-wattage-adjustable-7200lm-2700k-3500k-40k-50k-57k-65k-cct-changeable-milky-fa8-single-pin-double-end-power-ballast-bypass",
+      "body_html": "<p dir=\"ltr\"><span>This 8FT LED Tube Light gives you 30W, 40W, and 50W selectable wattage options.</span><span><br></span><span>Delivering up to 7,510 lumens.</span><span><br></span><span>Built for AC100-277V input. It is ETL and DLC certified and backed by a 5-year limited warranty.</span></p>",
+      "vendor": "Wen Lighting",
+      "product_type": "LED Tubes",
+      "tags": ["100-277 Volt", "4000K", "5 Years", "5600 Lumens", "Ballast Bypass", "DLC", "ETL", "Intelis AI Pricing", "Price-change-up-30%", "spo-default", "spo-disabled", "TB059", "Single Pin (FA8 Base)"],
+      "variants": [
+        {"title": "25-Pack", "sku": "WEN-T8-50W-6CCT-7510LM.25pk", "price": "486.99", "compare_at_price": "774.31", "available": true},
+        {"title": "50-Pack", "sku": "WEN-T8-50W-6CCT-7510LM.50pk", "price": "958.99", "compare_at_price": "1524.79", "available": false}
+      ]
+    }
+  ]
+}

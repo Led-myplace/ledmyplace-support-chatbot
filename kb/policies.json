@@ -1,0 +1,352 @@
+{
+  "meta": {
+    "company": "LEDMyplace (a division of Dollar Aisle LLC)",
+    "website": "https://www.ledmyplace.com/",
+    "region_scope": "United States website only. LEDMyplace Canada content is excluded.",
+    "verified_on": "2026-12-15",
+    "verified_by": "Manual read of each official page (full page text extracted in browser)",
+    "page_last_updated_dates": "None of the pages show a last-updated date; the footer shows only 'Copyright 2026'.",
+    "maintenance": "Run scripts/verify-policies to detect page changes. A person must review every change before editing this file. Never auto-update."
+  },
+  "fallback_message": "I’m sorry, but I couldn't verify this information in LEDMyplace's official documentation. To ensure you receive accurate information, please contact the LEDMyplace support team at 815-697-5223 or info@ledmyplace.com.",
+  "sources": {
+    "home": "https://www.ledmyplace.com/",
+    "about": "https://www.ledmyplace.com/pages/about-us",
+    "contact": "https://www.ledmyplace.com/pages/contact-us",
+    "shipping": "https://www.ledmyplace.com/pages/free-shipping-above-99",
+    "returns": "https://www.ledmyplace.com/pages/30-days-return-policy",
+    "refund_policy_shopify": "https://www.ledmyplace.com/policies/refund-policy",
+    "warranty": "https://www.ledmyplace.com/pages/5-year-warranty",
+    "privacy": "https://www.ledmyplace.com/pages/privacy-policy",
+    "terms": "https://www.ledmyplace.com/pages/terms-conditions",
+    "faq": "https://www.ledmyplace.com/pages/help-faq",
+    "certifications": "https://www.ledmyplace.com/pages/product-certifications",
+    "accessibility": "https://www.ledmyplace.com/pages/accessibility-statement",
+    "wholesale": "https://www.ledmyplace.com/pages/wholesale",
+    "bulk_order_form": "https://www.ledmyplace.com/pages/bulk-order-form",
+    "apply_for_terms": "https://www.ledmyplace.com/pages/apply-for-terms",
+    "distributor_registration": "https://www.ledmyplace.com/pages/distributor-contractor-registration",
+    "catalogue": "https://www.ledmyplace.com/pages/product-catalogue",
+    "learning_center": "https://www.ledmyplace.com/blogs/stories"
+  },
+  "records": [
+    {
+      "id": "company-overview",
+      "policy": "Company information",
+      "topics": ["company", "about", "who are you", "history", "parent company"],
+      "source": "about",
+      "region": "US (About page also mentions warehouses serving the USA and Canada)",
+      "content": "LEDMyplace sells LED lighting products for residential, commercial and industrial use. Its stated mission is to offer energy-efficient lighting at competitive prices so sustainable lighting is accessible to everyone. The About page says it is loved by 100,000+ customers and trusted by 1,000+ trade professionals and businesses. The site footer states LEDMyplace is a division of Dollar Aisle LLC. The homepage meta description says it has sold LED lighting since 2012.",
+      "conditions": [],
+      "exceptions": ["Customer and trade-pro counts are the company's own marketing claims."]
+    },
+    {
+      "id": "contact-details",
+      "policy": "Contact and support",
+      "topics": ["contact", "phone", "email", "address", "hours", "support", "human", "agent"],
+      "source": "contact",
+      "region": "US",
+      "content": "Phone: 815-697-5223 (also written 815-MY-PLACE). Email: info@ledmyplace.com. Address: 2900 Fern Valley Rd, Louisville, KY 40213, USA. Phone hours: 8 AM to 8 PM EST, Monday to Friday. Outside business hours customers can use the Contact Us form; the shipping and warranty pages say customer service will try to respond within 24 hours.",
+      "conditions": [],
+      "exceptions": ["The contact form has an optional SMS opt-in checkbox; this chatbot never opts anyone into SMS."]
+    },
+    {
+      "id": "shipping-free-threshold",
+      "policy": "Shipping policy: free shipping",
+      "topics": ["shipping", "free shipping", "shipping cost", "delivery charge", "$99"],
+      "source": "shipping",
+      "region": "Lower 48 (contiguous) US states only",
+      "content": "Orders above $99 ship free throughout the lower 48 states. Orders below that are charged shipping based on product type, size and volume; the shipping and handling charge is shown at checkout before payment.",
+      "conditions": ["Order value above $99", "Delivery address in the lower 48 states"],
+      "exceptions": ["No published shipping terms for Alaska, Hawaii, Canada or international destinations: use the fallback message for those."]
+    },
+    {
+      "id": "shipping-processing",
+      "policy": "Shipping policy: processing and dispatch",
+      "topics": ["when will it ship", "processing time", "dispatch", "2 pm", "same day", "weekend"],
+      "source": "shipping",
+      "region": "Lower 48 US states",
+      "content": "Orders are typically processed shortly after being placed. Orders placed after 2 PM EST ship the following business day. Saturdays and Sundays are not service days for express deliveries. Tracking information is emailed after the order ships.",
+      "conditions": [],
+      "exceptions": ["CONFLICT: the warranty page says orders placed before 2 PM EST ship the same day, while the shipping page says only 'typically processed shortly after'. Do not promise same-day shipping."],
+      "conflict_id": "same-day-shipping"
+    },
+    {
+      "id": "shipping-delivery-time",
+      "policy": "Shipping policy: delivery time",
+      "topics": ["delivery time", "how long", "arrive", "transit", "eta"],
+      "source": "faq",
+      "also_sources": ["warranty"],
+      "region": "US",
+      "content": "FAQ: provided all products are in stock, orders are normally delivered in 5 to 7 working days. The warranty page says delivery usually takes 3 to 7 business days depending on location. Orders ship from Louisville, next to the UPS Worldport. For urgent needs, contact customer service to check availability and shipping options.",
+      "conditions": ["Products in stock"],
+      "exceptions": ["CONFLICT between 5-7 working days (FAQ) and 3-7 business days (warranty page). Give both and never promise a delivery date."],
+      "conflict_id": "delivery-time"
+    },
+    {
+      "id": "shipping-address-po-box",
+      "policy": "Shipping policy: address, PO boxes and signature",
+      "topics": ["po box", "address", "wrong address", "redirect", "signature", "failed delivery"],
+      "source": "shipping",
+      "also_sources": ["warranty"],
+      "region": "US",
+      "content": "Orders require a physical street address. UPS cannot deliver to a PO Box; orders shipped to a PO Box are ineligible for UPS delivery and may incur extra shipping charges paid by the customer. The customer is responsible for all costs related to incorrectly addressed orders. The warranty page adds: once shipped, a shipment will not be redirected to another address; deliveries may need a signature; if the first delivery fails, a second attempt is made with a delivery fee, after which the package can be picked up from UPS within 5 days.",
+      "conditions": [],
+      "exceptions": []
+    },
+    {
+      "id": "shipping-delays-lost",
+      "policy": "Shipping: delays, lost and damaged packages",
+      "topics": ["lost package", "damaged", "not received", "delivered but missing", "late", "delay"],
+      "source": "returns",
+      "also_sources": ["shipping", "faq"],
+      "region": "US",
+      "content": "LEDMyplace contacts the carrier to resolve delays and may, at its discretion, send a new shipment or provide a refund where necessary. Shipping or reshipping charges for packages that are refused, have missing address information, or were not cancelled in time are the customer's responsibility. If a package shows 'Delivered' but was not received, LEDMyplace makes initial contact with the carrier, but final responsibility lies with the customer to ensure a safe delivery location and accurate address, and to contact the carrier after proof of delivery. Requests for replacement or credit for items reported shipped but not received are subject to investigation. LEDMyplace is not responsible for delays beyond its control such as severe weather or carrier interruptions. For lost or damaged orders, contact customer service.",
+      "conditions": [],
+      "exceptions": ["Reshipment or refund is at LEDMyplace's discretion: never promise either."]
+    },
+    {
+      "id": "cancellation",
+      "policy": "Order cancellation",
+      "topics": ["cancel", "cancellation", "change order", "modify order"],
+      "source": "returns",
+      "also_sources": ["faq", "warranty", "shipping"],
+      "region": "Not stated",
+      "content": "Orders can be cancelled up until they ship. To cancel, contact customer service at 815-697-5223 during business hours (8 AM to 8 PM EST, Monday to Friday). Once an order has shipped it cannot be cancelled or changed, and the shipping fee is non-refundable. Once an order reaches a certain stage of fulfillment it may be too late to modify or cancel. If an unshipped order is cancelled, the refund goes to the account used to place the order.",
+      "conditions": ["Order has not shipped yet"],
+      "exceptions": ["There is no dedicated cancellation policy page; this record combines the return page, FAQ, warranty page and shipping page.", "The chatbot cannot cancel orders."]
+    },
+    {
+      "id": "returns-window",
+      "policy": "Return policy: 30-day window and process",
+      "topics": ["return", "30 days", "rma", "exchange", "store credit", "how to return"],
+      "source": "returns",
+      "region": "Not stated",
+      "content": "Returns can be requested by email to info@ledmyplace.com within 30 days of the original invoice date. LEDMyplace can provide a refund, store credit or exchange. An RMA form is provided and must be included with every return. Returns go to 2900 Fern Valley Rd, Louisville, KY 40213 (also on the RMA form). For an exchange, LEDMyplace can either wait for the return and then send the replacement, or the customer can buy the needed items and be refunded when the return arrives. The page says extenuating circumstances 'might be considered'. Return calls and emails are processed the same day or within a maximum of 2 days.",
+      "conditions": ["Request within 30 days of invoice date", "RMA form included"],
+      "exceptions": ["Custom orders are excluded from returns, exchanges and credit."]
+    },
+    {
+      "id": "returns-condition-packaging",
+      "policy": "Return policy: condition and packaging",
+      "topics": ["packaging", "original box", "used", "condition", "tape"],
+      "source": "returns",
+      "region": "Not stated",
+      "content": "Non-defective returns for refund must be in original, resellable boxes with all original hardware, wires, packaging and accessories. Boxes should not have excessive tape, stickers, packing labels or handwritten notes. A product that looks used or non-resellable and lacks its original packaging is not eligible for a refund. Return packages should not be taped so heavily that boxes, barcodes or spec labels are damaged or obstructed, especially strapped packages. Put the RMA form near the top inside the package, or in an envelope taped outside. Products should be in their original plastic coverings if provided.",
+      "conditions": [],
+      "exceptions": []
+    },
+    {
+      "id": "returns-shipping-cost",
+      "policy": "Return policy: who pays return shipping",
+      "topics": ["return shipping", "return label", "who pays"],
+      "source": "returns",
+      "region": "Not stated",
+      "content": "The customer pays return shipping for most returns. LEDMyplace provides return labels for defective, damaged or incorrectly shipped orders, and for returns caused by inaccurate website information or shipping errors on its end. For returns due to customer error, dislike, over-purchasing or any reason other than damage or defects, the original shipping fee is non-refundable. The customer pays extra shipping costs caused by an incorrect or missing address, or by exchanges due to ordering errors.",
+      "conditions": [],
+      "exceptions": []
+    },
+    {
+      "id": "returns-restocking-fee",
+      "policy": "Return policy: restocking fee",
+      "topics": ["restocking fee", "restock", "15%", "20%", "refused shipment"],
+      "source": "returns",
+      "also_sources": ["refund_policy_shopify"],
+      "region": "Not stated",
+      "content": "CONFLICTING PUBLISHED WORDING. Return page (/pages/30-days-return-policy): a 15% restocking fee applies to returns for refund or exchange on product value up to $1,499, and 20% on returns over $1,500; the fee is also charged on refused shipments. Shopify refund policy (/policies/refund-policy): a 15% fee applies to the product value for returns that do not comply with the return terms and to refused shipments; high-value orders ($1,500+) may have a 20% fee deducted depending on the condition of the returned items and packaging.",
+      "conditions": [],
+      "exceptions": ["Tell the customer a restocking fee of 15% to 20% may apply, show both wordings with links, and advise confirming with support before returning."],
+      "conflict_id": "restocking-fee"
+    },
+    {
+      "id": "refunds",
+      "policy": "Refund policy",
+      "topics": ["refund", "money back", "how long refund", "refund method"],
+      "source": "returns",
+      "also_sources": ["refund_policy_shopify"],
+      "region": "Not stated",
+      "content": "Refunds typically take 3 to 5 business days to process, depending on the financial institution, and go to the original payment method. Once an order has shipped, the shipping fee is non-refundable. Restocking fees may be deducted (see the restocking fee record).",
+      "conditions": ["Return accepted under the 30-day return policy, or warranty claim approved"],
+      "exceptions": ["Custom orders are not eligible.", "The chatbot cannot issue or approve refunds."]
+    },
+    {
+      "id": "returns-installation-costs",
+      "policy": "Return policy: installation and removal costs",
+      "topics": ["labor", "installation cost", "lift rental", "electrician cost", "bucket truck"],
+      "source": "returns",
+      "region": "Not stated",
+      "content": "LEDMyplace does not cover costs before, during or after the return process for renting lifts or bucket trucks, buying another brand's replacement lights, labor, or anything else associated with installing or removing its LED lights.",
+      "conditions": [],
+      "exceptions": []
+    },
+    {
+      "id": "warranty-term",
+      "policy": "Warranty policy: length of coverage",
+      "topics": ["warranty", "how long warranty", "5 year", "3 year", "guarantee"],
+      "source": "warranty",
+      "also_sources": ["home", "returns"],
+      "region": "Not stated",
+      "content": "The warranty page says most products include a 3-year or 5-year warranty. The homepage advertises a 5-year warranty on most products. The return page says to check the specific product page for the exact warranty length. Product pages and tags show terms of 1, 2, 3 or 5 years depending on the product.",
+      "conditions": [],
+      "exceptions": ["Always quote the warranty from the specific product's record. If the product is unknown, ask for the product name, model number or URL. Never assume 5 years."],
+      "conflict_id": "warranty-length"
+    },
+    {
+      "id": "warranty-coverage-claims",
+      "policy": "Warranty policy: coverage and how to claim",
+      "topics": ["warranty claim", "defective", "flickering", "not working", "replacement", "broken", "dimming", "driver"],
+      "source": "warranty",
+      "also_sources": ["returns"],
+      "region": "Not stated",
+      "content": "Products found defective or damaged can be replaced, refunded or exchanged between the purchase date and the warranty expiration date. Covered reasons include, but are not limited to: driver issues, unexpected dimming, manufacturing defects, flickering or flashing, damage in transit, or a light that will not turn on. If a model has been discontinued, LEDMyplace offers the next best comparable model as a replacement. To claim, email info@ledmyplace.com with: the order number or the name on the order; photos and/or videos showing the defect (the return page asks for footage showing the defective unit alongside working ones); the model number; and an explanation of the defect and what you would like in return. The return page states a claim will not be considered if any required item is missing. LEDMyplace provides return labels for defective or damaged items.",
+      "conditions": ["Within the product's warranty term", "All required documents included"],
+      "exceptions": ["Installation, removal, labor and lift costs are not covered.", "The chatbot cannot approve claims."]
+    },
+    {
+      "id": "payment-methods",
+      "policy": "Payment information",
+      "topics": ["payment", "credit card", "visa", "amex", "check", "money order", "pay"],
+      "source": "faq",
+      "region": "US",
+      "content": "Accepted cards: Visa, MasterCard, Discover and American Express. Cashier's checks, money orders and personal checks are accepted when the order is placed directly with an Account Manager. Orders can also be placed by phone with customer service at 815-697-5223. Businesses can apply for credit terms at /pages/apply-for-terms.",
+      "conditions": [],
+      "exceptions": ["The chatbot never collects payment card details."]
+    },
+    {
+      "id": "payment-security",
+      "policy": "Payment security",
+      "topics": ["safe", "secure", "card security", "encryption", "pci"],
+      "source": "faq",
+      "also_sources": ["privacy"],
+      "region": "US",
+      "content": "Card payment happens in a secured part of the website; personal records are encrypted and card numbers are not stored on LEDMyplace's devices. The privacy policy says the store runs on Shopify, payment gateways follow PCI-DSS, and card data is encrypted with SSL and stored with AES-256 encryption.",
+      "conditions": [],
+      "exceptions": []
+    },
+    {
+      "id": "privacy-collection-use",
+      "policy": "Privacy policy: collection, consent and sharing",
+      "topics": ["privacy", "personal data", "sell my data", "consent", "marketing emails", "third parties", "cookies", "analytics"],
+      "source": "privacy",
+      "also_sources": ["faq"],
+      "region": "Not stated",
+      "content": "When you buy, LEDMyplace collects personal information you provide such as name, address and email, and automatically receives your IP address. Marketing emails are sent only with your permission. Information given to complete a transaction is used for that purpose; for secondary uses like marketing, it asks for consent or offers a way to say no. It may disclose information if required by law or if you violate the Terms of Service. The store is hosted on Shopify and uses Google Analytics; third-party providers such as payment gateways have their own privacy policies. The site uses Shopify session, cart and visit-tracking cookies. LEDMyplace says it never sells its mailing list. If the store is acquired or merged, information may transfer to the new owner.",
+      "conditions": [],
+      "exceptions": []
+    },
+    {
+      "id": "privacy-rights-contact",
+      "policy": "Privacy policy: your rights and contact",
+      "topics": ["delete my data", "access my data", "withdraw consent", "privacy complaint", "unsubscribe"],
+      "source": "privacy",
+      "region": "Not stated",
+      "content": "To access, correct, amend or delete personal information, withdraw consent, or register a complaint, contact the Privacy Compliance Officer at info@ledmyplace.com or by mail at LEDMyplace [Re: Privacy Compliance Officer], 2900 Fern Valley Rd, Louisville, KY 40213, USA. By using the site you represent that you are at least the age of majority in your state or province. The policy can change at any time, effective on posting.",
+      "conditions": [],
+      "exceptions": []
+    },
+    {
+      "id": "privacy-sms",
+      "policy": "SMS terms",
+      "topics": ["sms", "text messages", "stop texts"],
+      "source": "privacy",
+      "region": "Not stated",
+      "content": "By providing a mobile number and opting in, customers consent to SMS about product inquiries, updates and marketing. Frequency varies; message and data rates may apply. Reply STOP to opt out (a confirmation follows) or HELP for help, or email info@ledmyplace.com. SMS opt-in consent is not shared with third parties for marketing.",
+      "conditions": ["Customer opted in"],
+      "exceptions": ["Submitting this chatbot's contact form does not opt anyone into SMS or marketing."]
+    },
+    {
+      "id": "terms-key-points",
+      "policy": "Terms and conditions",
+      "topics": ["terms", "terms of service", "conditions", "governing law", "price change", "errors"],
+      "source": "terms",
+      "region": "Governing law clause references the Louisville, KY, USA address",
+      "content": "The Terms of Service have 20 sections, including: online store terms, general conditions, accuracy of information, modifications to the service and prices (prices can change without notice), products, accuracy of billing information, third-party links, user submissions, errors and omissions (LEDMyplace may correct errors and cancel orders if information is inaccurate), prohibited uses, disclaimer of warranties and limitation of liability, indemnification, severability, termination, entire agreement, governing law, changes to terms, and contact (info@ledmyplace.com). For specific legal questions, read the full page or contact LEDMyplace.",
+      "conditions": [],
+      "exceptions": ["The chatbot summarises only; it does not give legal advice."]
+    },
+    {
+      "id": "certifications",
+      "policy": "Product certifications",
+      "topics": ["ul", "etl", "dlc", "energy star", "certified", "rebate", "lighting facts"],
+      "source": "certifications",
+      "region": "US",
+      "content": "LEDMyplace publishes a Product Certifications page explaining certifications such as Energy Star, UL, ETL, DLC and Lighting Facts. Certification applies per product: check the specific product page or spec sheet for which certifications a product holds.",
+      "conditions": [],
+      "exceptions": ["Never state a product's certification unless that product's record lists it."]
+    },
+    {
+      "id": "trade-wholesale",
+      "policy": "Wholesale, bulk and trade accounts",
+      "topics": ["wholesale", "bulk", "contractor", "distributor", "quote", "trade pricing", "net terms"],
+      "source": "wholesale",
+      "also_sources": ["bulk_order_form", "apply_for_terms", "distributor_registration"],
+      "region": "US",
+      "content": "LEDMyplace offers a wholesale registration form, a bulk order form, a distributor/contractor registration form and a credit terms application. The homepage mentions bulk pricing discounts and trade quote requests.",
+      "conditions": [],
+      "exceptions": ["No published wholesale price list: refer to the forms or support."]
+    },
+    {
+      "id": "installation-guidance",
+      "policy": "Installation information",
+      "topics": ["install", "installation", "wiring", "how to install", "manual", "instructions"],
+      "source": "learning_center",
+      "region": "General guidance",
+      "content": "There is no dedicated installation manual page. Some product pages link a PDF spec sheet or manual. The Learning Center blog has general guides, for example DIY installation steps for LED flood lights and how to install LED strip lights. LEDMyplace does not cover installation or removal costs.",
+      "conditions": [],
+      "exceptions": ["The chatbot must not give electrical wiring instructions as LEDMyplace guidance. Link the product's PDF if one exists, recommend a licensed electrician for hardwired fixtures, and refer to support."]
+    },
+    {
+      "id": "accessibility",
+      "policy": "Accessibility statement",
+      "topics": ["accessibility", "wcag", "disability"],
+      "source": "accessibility",
+      "region": "Not stated",
+      "content": "LEDMyplace states it is committed to digital accessibility and strives to conform to WCAG 2.1 Level AA.",
+      "conditions": [],
+      "exceptions": []
+    },
+    {
+      "id": "order-status-limitation",
+      "policy": "Order status and account actions (chatbot limitation)",
+      "topics": ["order status", "track my order", "where is my order", "tracking number", "my account"],
+      "source": "shipping",
+      "region": "US",
+      "content": "Tracking information is emailed after an order ships. This chatbot has no access to orders or accounts and cannot look up, change, cancel or refund orders. For order-specific help contact 815-697-5223 (8 AM to 8 PM EST, Mon-Fri) or info@ledmyplace.com.",
+      "conditions": [],
+      "exceptions": []
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "restocking-fee",
+      "summary": "Return page says 15% up to $1,499 and 20% over $1,500 on refund/exchange returns; Shopify refund policy says 15% only for non-compliant returns and 'may' be 20% on $1,500+ orders depending on condition.",
+      "sources": ["returns", "refund_policy_shopify"],
+      "bot_rule": "Say a 15% to 20% restocking fee may apply, cite both pages, recommend confirming with support."
+    },
+    {
+      "id": "delivery-time",
+      "summary": "FAQ: 5-7 working days if in stock. Warranty page: usually 3-7 business days.",
+      "sources": ["faq", "warranty"],
+      "bot_rule": "Give both estimates, never promise a date."
+    },
+    {
+      "id": "warranty-length",
+      "summary": "Homepage: 5 years on most products. Warranty page: 3 or 5 years. Product tags: 1, 2, 3 or 5 years.",
+      "sources": ["home", "warranty"],
+      "bot_rule": "Quote the term from the specific product; ask which product if unknown."
+    },
+    {
+      "id": "same-day-shipping",
+      "summary": "Warranty page: orders before 2 PM EST ship same day. Shipping page: typically processed shortly after placement.",
+      "sources": ["warranty", "shipping"],
+      "bot_rule": "State the agreed rule (after 2 PM EST ships next business day); don't promise same-day."
+    }
+  ],
+  "gaps": [
+    "Shipping terms for Alaska, Hawaii, Canada, international",
+    "Exact shipping cost for orders under $99 (shown at checkout only)",
+    "Dedicated cancellation, manuals and installation pages",
+    "Order status lookup (no integration)",
+    "Wholesale price lists"
+  ]
+}

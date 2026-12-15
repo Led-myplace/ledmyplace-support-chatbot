@@ -1,0 +1,36 @@
+name: Refresh product catalog and check policies
+
+on:
+  schedule:
+    - cron: "0 11 * * 1" # Mondays 11:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rebuild kb/products.json from the official product feed
+        run: node scripts/build-catalog.mjs --out kb/products.json
+      - name: Check official policy pages for changes (never edits policies.json)
+        id: policies
+        continue-on-error: true
+        run: node scripts/verify-policies.mjs
+      - name: Commit refreshed catalog
+        run: |
+          git config user.name "catalog-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add kb/products.json
+          git diff --cached --quiet || git commit -m "Refresh product catalog from ledmyplace.com"
+          git push
+      - name: Flag policy changes for human review
+        if: steps.policies.outcome == 'failure'
+        run: |
+          echo "::warning::One or more official policy pages changed. Re-read them and update kb/policies.json by hand."
+          exit 1

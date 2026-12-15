@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LEDMyplace AI Support Assistant (portfolio demo)</title>
+  <meta name="description" content="Independent AI customer support chatbot portfolio demonstration for LEDMyplace. Not an official LEDMyplace customer service channel.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='13' r='9' fill='%23f5a524'/%3E%3Crect x='12' y='23' width='8' height='6' rx='2' fill='%23233044'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="disclaimer" role="note">Independent AI chatbot portfolio demonstration. Not an official LEDMyplace customer service channel.</div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">LEDMyplace Support Assistant</div>
+          <div class="brand-sub">AI answers from LEDMyplace's published US policies and catalog</div>
+        </div>
+      </div>
+      <button id="restart" class="btn-ghost" type="button" hidden>Restart chat</button>
+    </header>
+
+    <!-- Step 1: mandatory contact form -->
+    <main id="welcome" class="panel welcome">
+      <h1>Welcome to LEDMyplace!</h1>
+      <p class="lead">I'm your AI customer support assistant. Before we begin, please provide your contact information so I can assist you.</p>
+
+      <form id="contact-form" novalidate>
+        <div class="field">
+          <label for="name">Full Name <span class="req" aria-hidden="true">*</span></label>
+          <input id="name" name="name" type="text" autocomplete="name" required maxlength="80" aria-describedby="name-error">
+          <p class="error" id="name-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email Address <span class="req" aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" aria-describedby="email-error">
+          <p class="error" id="email-error" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="phone">Phone Number <span class="req" aria-hidden="true">*</span></label>
+          <input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="25" placeholder="e.g. (502) 555-0123" aria-describedby="phone-error">
+          <p class="error" id="phone-error" role="alert"></p>
+        </div>
+
+        <div id="turnstile" class="turnstile"></div>
+        <p class="error form-error" id="form-error" role="alert"></p>
+
+        <button id="start" class="btn-primary" type="submit">Start Chat</button>
+
+        <p class="privacy">
+          <strong>Why we ask:</strong> a support team needs your name to address you and your email and phone to follow up. All three fields are required.
+          In this demo your details are checked and kept only in this browser tab. They are not stored on a server, not sent to the AI model, and not used for marketing or text messages.
+          See LEDMyplace's <a href="https://www.ledmyplace.com/pages/privacy-policy" target="_blank" rel="noopener noreferrer">official Privacy Policy</a>.
+          Please don't share payment card numbers or passwords in the chat.
+        </p>
+      </form>
+    </main>
+
+    <!-- Step 2: chat -->
+    <main id="chat" class="panel chat" hidden>
+      <div id="confirmation" class="confirmation" role="status"></div>
+      <div id="messages" class="messages" aria-live="polite" aria-label="Conversation"></div>
+      <div id="typing" class="typing" hidden aria-label="Assistant is typing"><span></span><span></span><span></span></div>
+      <form id="chat-form" class="composer">
+        <label for="input" class="sr-only">Type your question</label>
+        <textarea id="input" rows="1" maxlength="2000" placeholder="Ask about products, shipping, returns, warranty…" required></textarea>
+        <button id="send" class="btn-primary" type="submit">Send</button>
+      </form>
+      <p class="counter"><span id="count">0</span>/2000</p>
+    </main>
+
+    <footer class="support">
+      <strong>Official LEDMyplace support:</strong>
+      <a href="tel:+18156975223">815-697-5223</a> (8 AM to 8 PM EST, Mon to Fri) ·
+      <a href="mailto:info@ledmyplace.com">info@ledmyplace.com</a> ·
+      <a href="https://www.ledmyplace.com/" target="_blank" rel="noopener noreferrer">ledmyplace.com</a>
+    </footer>
+  </div>
+
+  <script src="/js/app.js" type="module"></script>
+</body>
+</html>
