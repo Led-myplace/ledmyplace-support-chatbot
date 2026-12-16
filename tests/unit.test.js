@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { validateContact, validateChat, validateEmail, validatePhone, validateName } from "../public/js/validate.js";
 import { signSession, verifySession } from "../src/session.js";
-import { createRetriever } from "../src/retrieval.js";
+import { createRetriever, tokenize } from "../src/retrieval.js";
 import { renderMarkdown } from "../public/js/markdown.js";
 import { normalise } from "../scripts/build-catalog.mjs";
 
@@ -108,4 +108,16 @@ test("rendered Markdown escapes HTML and only links http(s)", () => {
   assert.ok(!html.includes('href="javascript'));
   assert.ok(html.includes('<a href="https://www.ledmyplace.com/"'));
   assert.ok(html.includes("<strong>ok</strong>"));
+});
+
+test("numbers are joined to their length unit", () => {
+  assert.deepEqual(tokenize("8 ft tube, 25 feet, 12 inch").filter((t) => /\d/.test(t)), ["8ft", "25ft", "12in"]);
+});
+
+test("comparison questions retrieve products for each side", async () => {
+  const policies = JSON.parse(await readFile(new URL("../kb/policies.json", import.meta.url)));
+  const catalog = JSON.parse(await readFile(new URL("../kb/products.json", import.meta.url)));
+  const hits = createRetriever(policies, catalog).products("Compare the HB08 UFO high bay with your 8 ft LED tube light.", 5);
+  assert.ok(hits.some((p) => /high bay/i.test(p.title)));
+  assert.ok(hits.some((p) => /8\s?ft/i.test(p.title) && /tube/i.test(p.title)));
 });

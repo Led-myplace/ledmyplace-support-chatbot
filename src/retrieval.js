@@ -11,6 +11,9 @@ export function tokenize(text) {
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
+    // Join a number with its unit so "25 ft" doesn't match every "2 ft." product.
+    .replace(/(\d+(?:\.\d+)?)\s*-?\s*(?:ft|foot|feet)\b\.?/g, "$1ft")
+    .replace(/(\d+(?:\.\d+)?)\s*-?\s*(?:inch|inches|in)\b\.?/g, "$1in")
     .split(/[^a-z0-9]+/)
     .filter((t) => t && !STOP.has(t) && t.length < 40);
 }
@@ -108,7 +111,21 @@ export function createRetriever(policies, catalog) {
         const p = products.find((x) => x.handle === m[1].toLowerCase());
         if (p && !exact.includes(p)) exact.unshift(p);
       }
-      const ranked = productIndex.search(query, limit * 2).map((h) => h.doc.record);
+      // Comparison questions name several products: search each part separately
+      // so the first product doesn't crowd out the others.
+      let ranked = productIndex.search(query, limit * 2).map((h) => h.doc.record);
+      if (/\b(compare|comparison|vs\.?|versus|difference|between)\b/i.test(query || "")) {
+        const parts = query
+          .replace(/\b(compare|comparison|difference|between)\b/gi, " ")
+          .split(/\b(?:vs\.?|versus|with|and|or|to)\b|,/i)
+          .filter((x) => tokenize(x).length >= 2);
+        if (parts.length > 1) {
+          const lists = parts.map((x) => productIndex.search(x, limit).map((h) => h.doc.record));
+          const mixed = [];
+          for (let i = 0; i < limit; i++) for (const l of lists) if (l[i] && !mixed.includes(l[i])) mixed.push(l[i]);
+          ranked = mixed;
+        }
+      }
       const merged = [...exact.slice(0, limit)];
       for (const p of ranked) if (merged.length < limit && !merged.includes(p)) merged.push(p);
       return merged;
