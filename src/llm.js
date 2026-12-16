@@ -10,9 +10,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 
 export class LlmError extends Error {
-  constructor(kind, message) {
+  constructor(kind, message, status = null, detail = null) {
     super(message);
     this.kind = kind; // "auth" | "rate_limit" | "timeout" | "connection" | "api" | "config"
+    this.status = status; // upstream HTTP status, for operational logs
+    this.detail = detail; // short upstream error text, for operational logs only
   }
 }
 
@@ -85,7 +87,8 @@ async function* streamNvidia({ env, system, messages, fetchImpl = fetch }) {
   }
   if (!res.ok) {
     const kind = res.status === 401 || res.status === 403 ? "auth" : res.status === 429 ? "rate_limit" : "api";
-    throw new LlmError(kind, `NVIDIA HTTP ${res.status}`);
+    const detail = (await res.text().catch(() => "")).replace(/nvapi-[\w-]+/g, "[key]").slice(0, 300);
+    throw new LlmError(kind, `NVIDIA HTTP ${res.status}`, res.status, detail);
   }
   let stopReason = null, usage = null;
   try {

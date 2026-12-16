@@ -94,7 +94,12 @@ function friendlyApiError(err) {
     timeout: "The assistant took too long to respond. Please try again.",
     connection: "We couldn't reach the assistant just now. Please try again in a moment.",
   };
-  return { message: messages[kind] || `Something went wrong on our side. Please try again, or contact LEDMyplace at ${SUPPORT}.`, log: kind };
+  return {
+    message: messages[kind] || `Something went wrong on our side. Please try again, or contact LEDMyplace at ${SUPPORT}.`,
+    log: kind,
+    code: err?.status ? `${kind}-${err.status}` : kind,
+    detail: err?.detail || null,
+  };
 }
 
 async function handleChat(request, env, ip, ctx) {
@@ -151,8 +156,9 @@ async function handleChat(request, env, ip, ctx) {
       await send("done", {});
     } catch (err) {
       const f = friendlyApiError(err);
-      console.log(JSON.stringify({ evt: "chat_error", provider: providerOf(env), kind: f.log }));
-      await send("error", { message: f.message, partial: Boolean(text) });
+      // Upstream error text is logged for the operator (it never contains customer data); only a short code goes to the browser.
+      console.log(JSON.stringify({ evt: "chat_error", provider: providerOf(env), kind: f.log, code: f.code, detail: f.detail }));
+      await send("error", { message: f.message, code: f.code, partial: Boolean(text) });
     } finally {
       await writer.close();
     }
