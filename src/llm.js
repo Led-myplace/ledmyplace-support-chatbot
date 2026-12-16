@@ -60,12 +60,14 @@ export async function* parseOpenAiStream(body) {
   }
 }
 
-async function* streamNvidia({ env, system, messages, fetchImpl = fetch }) {
-  const model = env.NVIDIA_MODEL || "meta/llama-3.3-70b-instruct";
-  const systemText = system.map((b) => b.text).join("\n\n");
-  let res;
+// Models retire on NVIDIA's hosted API (HTTP 404/410), so a fallback model is tried automatically.
+const DEFAULT_NVIDIA_MODEL = "nvidia/nemotron-3-super-120b-a12b";
+const DEFAULT_NVIDIA_FALLBACK = "nvidia/nemotron-3-ultra-550b-a55b";
+
+async function nvidiaRequest({ env, model, systemText, messages, fetchImpl }) {
+  const url = env.NVIDIA_BASE_URL ? `${env.NVIDIA_BASE_URL.replace(/\/$/, "")}/chat/completions` : NVIDIA_URL;
   try {
-    res = await fetchImpl(env.NVIDIA_BASE_URL ? `${env.NVIDIA_BASE_URL.replace(/\/$/, "")}/chat/completions` : NVIDIA_URL, {
+    return await fetchImpl(url, {
       method: "POST",
       headers: {
         authorization: `Bearer ${env.NVIDIA_API_KEY}`,
@@ -79,22 +81,64 @@ async function* streamNvidia({ env, system, messages, fetchImpl = fetch }) {
         top_p: 0.7,
         max_tokens: 1200,
         stream: true,
+        // Nemotron reasoning models: answer directly (faster). Ignored by models without this option.
+        chat_template_kwargs: { enable_thinking: false },
       }),
       signal: AbortSignal.timeout(60_000),
     });
   } catch (err) {
     throw new LlmError(err?.name === "TimeoutError" ? "timeout" : "connection", "NVIDIA request failed");
   }
+}
+
+// Removes any <think>...</think> reasoning a model writes into the visible answer.
+export function createThinkFilter() {
+  let inThink = false, pending = "";
+  return (piece) => {
+    pending += piece;
+    let out = "";
+    for (;;) {
+      if (inThink) {
+        const end = pending.indexOf("</think>");
+        if (end < 0) { pending = pending.slice(-8); return out; }
+        pending = pending.slice(end + 8);
+        inThink = false;
+      } else {
+        const start = pending.indexOf("<think>");
+        if (start < 0) {
+          const keep = pending.lastIndexOf("<");
+          const safe = keep >= 0 && "<think>".startsWith(pending.slice(keep)) ? keep : pending.length;
+          out += pending.slice(0, safe);
+          pending = pending.slice(safe);
+          return out;
+        }
+        out += pending.slice(0, start);
+        pending = pending.slice(start + 7);
+        inThink = true;
+      }
+    }
+  };
+}
+
+async function* streamNvidia({ env, system, messages, fetchImpl = fetch }) {
+  const systemText = system.map((b) => b.text).join("\n\n");
+  const candidates = [...new Set([env.NVIDIA_MODEL || DEFAULT_NVIDIA_MODEL, env.NVIDIA_FALLBACK_MODEL || DEFAULT_NVIDIA_FALLBACK])];
+  let res, model;
+  for (model of candidates) {
+    res = await nvidiaRequest({ env, model, systemText, messages, fetchImpl });
+    if (res.status !== 404 && res.status !== 410) break;
+  }
   if (!res.ok) {
     const kind = res.status === 401 || res.status === 403 ? "auth" : res.status === 429 ? "rate_limit" : "api";
     const detail = (await res.text().catch(() => "")).replace(/nvapi-[\w-]+/g, "[key]").slice(0, 300);
     throw new LlmError(kind, `NVIDIA HTTP ${res.status}`, res.status, detail);
   }
+  const filter = createThinkFilter();
   let stopReason = null, usage = null;
   try {
     for await (const chunk of parseOpenAiStream(res.body)) {
       const choice = chunk.choices?.[0];
-      const text = choice?.delta?.content;
+      const text = choice?.delta?.content ? filter(choice.delta.content) : "";
       if (text) yield { type: "text", text };
       if (choice?.finish_reason) stopReason = choice.finish_reason === "length" ? "max_tokens" : choice.finish_reason;
       if (chunk.usage) usage = chunk.usage;

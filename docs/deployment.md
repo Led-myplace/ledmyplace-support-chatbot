@@ -7,7 +7,7 @@ This puts the chatbot online at a free Cloudflare address such as `https://ledmy
 ## 1. NVIDIA API key
 
 1. Sign in at [build.nvidia.com](https://build.nvidia.com).
-2. Open any model page (for example **meta/llama-3.3-70b-instruct**) and click **Get API Key**. Copy the key (it starts with `nvapi-`) into a password manager.
+2. Open any model page (for example **nvidia/nemotron-3-super-120b-a12b**) and click **Get API Key**. Copy the key (it starts with `nvapi-`) into a password manager.
 3. Never paste the key into a chat, an email, GitHub, or any file in this project. It goes only into the Cloudflare dashboard (step 5).
 
 ## 2. Cloudflare account and deploy token

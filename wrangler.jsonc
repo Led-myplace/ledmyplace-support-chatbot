@@ -18,7 +18,9 @@
     // or "anthropic" (Claude, paid key from platform.claude.com).
     "LLM_PROVIDER": "nvidia",
     // Model used when LLM_PROVIDER is "nvidia" (any chat model ID from build.nvidia.com).
-    "NVIDIA_MODEL": "meta/llama-3.3-70b-instruct",
+    "NVIDIA_MODEL": "nvidia/nemotron-3-super-120b-a12b",
+    // Tried automatically if NVIDIA_MODEL is retired (HTTP 404/410).
+    "NVIDIA_FALLBACK_MODEL": "nvidia/nemotron-3-ultra-550b-a55b",
     // Model used when LLM_PROVIDER is "anthropic".
     "MODEL": "claude-opus-5-5",
     // Cloudflare Turnstile site key (public). The value below is Cloudflare's

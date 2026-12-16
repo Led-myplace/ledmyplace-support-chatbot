@@ -4,7 +4,7 @@
 
 **Live demo:** _added after deployment_ · **Docs:** [System prompt](docs/system-prompt.md) · [Knowledge base](docs/knowledge-base.md) · [Testing report](docs/testing-report.md) · [Deployment guide](docs/deployment.md)
 
-An AI support assistant that answers customer questions about LEDMyplace, a US LED lighting retailer. It uses **only** information published on the official US website, cites the page each answer comes from, and refers customers to human support when the website doesn't answer the question. It runs on Cloudflare Workers with a pluggable AI provider: Llama 3.3 70B via the NVIDIA API Catalog by default, or Claude via the Anthropic API with one setting.
+An AI support assistant that answers customer questions about LEDMyplace, a US LED lighting retailer. It uses **only** information published on the official US website, cites the page each answer comes from, and refers customers to human support when the website doesn't answer the question. It runs on Cloudflare Workers with a pluggable AI provider: Nemotron 3 Super via the NVIDIA API Catalog by default, or Claude via the Anthropic API with one setting.
 
 ![Chat on desktop (local preview)](docs/screenshots/chat-desktop-local-preview.png)
 
@@ -90,7 +90,7 @@ Product facts are taken only from titles, descriptions and variant data. Product
 sequenceDiagram
   participant B as Browser
   participant W as Cloudflare Worker
-  participant C as AI model (NVIDIA Llama or Claude)
+  participant C as AI model (NVIDIA Nemotron or Claude)
   B->>B: Validate name, email, phone (instant errors)
   B->>W: POST /api/session (+ Turnstile token)
   W->>W: Validate again on the server, check Turnstile, rate limit
@@ -110,7 +110,7 @@ sequenceDiagram
 
 | Layer | Technology | Cost |
 | --- | --- | --- |
-| AI model (default) | Llama 3.3 70B Instruct via the NVIDIA API Catalog (OpenAI-compatible API) | Free developer access, rate-limited |
+| AI model (default) | NVIDIA Nemotron 3 Super (120B) via the NVIDIA API Catalog (OpenAI-compatible API) | Free developer access, rate-limited |
 | AI model (option) | Claude Opus 5.5 via the Anthropic API (official `@anthropic-ai/sdk`) | Pay as you go |
 | Backend and hosting | Cloudflare Workers with static assets | Free plan |
 | Bot protection | Cloudflare Turnstile | Free |
@@ -131,7 +131,7 @@ flowchart LR
     CHAT["/api/chat<br/>token, rate limit, retrieval"]
     KB[(policies.json<br/>products.json)]
   end
-  A[AI provider<br/>NVIDIA Llama 3.3 70B<br/>or Claude Opus 5.5]
+  A[AI provider<br/>NVIDIA Nemotron 3 Super<br/>or Claude Opus 5.5]
   UI --> S
   UI --> SES
   UI --> CHAT
@@ -165,7 +165,7 @@ _The chat screenshots are local previews with a simulated model reply, taken to 
 
 ## Test cases
 
-- **35 unit tests** (`npm test`): validation, session tokens, retrieval, catalog normalisation, XSS-safe rendering, and the NVIDIA stream parser and error mapping. All pass.
+- **37 unit tests** (`npm test`): validation, session tokens, retrieval, catalog normalisation, XSS-safe rendering, the NVIDIA stream parser, error mapping and model fallback. All pass.
 - **8 UI and API tests:** missing fields, invalid email and phone, form bypass, API failure, rate limiting, long messages, privacy. 7 run and passed locally; 1 awaits production.
 - **35 live conversation tests** ([tests/evals.json](tests/evals.json)), covering every category in the brief including prompt injection and confidential-data requests. Each result is recorded with the actual answer in the [testing report](docs/testing-report.md). No case is marked passed until it has been run.
 

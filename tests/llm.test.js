@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { streamReply, providerOf, isConfigured, LlmError } from "../src/llm.js";
+import { streamReply, providerOf, isConfigured, LlmError, createThinkFilter } from "../src/llm.js";
 
 const sse = (lines) =>
   new ReadableStream({
@@ -39,7 +39,7 @@ test("NVIDIA stream: text deltas, finish reason, request shape", async () => {
   );
   assert.equal(sent.url, "https://integrate.api.nvidia.com/v1/chat/completions");
   assert.equal(sent.init.headers.authorization, "Bearer nvapi-test");
-  assert.equal(sent.body.model, "meta/llama-3.3-70b-instruct");
+  assert.equal(sent.body.model, "nvidia/nemotron-3-super-120b-a12b");
   assert.equal(sent.body.stream, true);
   assert.deepEqual(sent.body.messages, [{ role: "system", content: "SYS" }, { role: "user", content: "hi" }]);
   assert.equal(events.filter((e) => e.type === "text").map((e) => e.text).join(""), "Hello, Jane");
@@ -62,4 +62,22 @@ test("network failure becomes a connection error", async () => {
     collect(streamReply({ env: { NVIDIA_API_KEY: "k" }, system: [{ text: "S" }], messages: [], fetchImpl })),
     (e) => e.kind === "connection"
   );
+});
+
+test("retired model (410) falls back to the fallback model", async () => {
+  const models = [];
+  const fetchImpl = async (url, init) => {
+    const m = JSON.parse(init.body).model;
+    models.push(m);
+    return m === "primary/model" ? new Response("gone", { status: 410 }) : new Response(sse([chunk("ok"), "[DONE]"]), { status: 200 });
+  };
+  const events = await collect(streamReply({ env: { NVIDIA_API_KEY: "k", NVIDIA_MODEL: "primary/model", NVIDIA_FALLBACK_MODEL: "backup/model" }, system: [{ text: "S" }], messages: [], fetchImpl }));
+  assert.deepEqual(models, ["primary/model", "backup/model"]);
+  assert.equal(events.at(-1).model, "backup/model");
+});
+
+test("think filter removes reasoning split across chunks", () => {
+  const f = createThinkFilter();
+  const out = ["<thi", "nk>secret plan</th", "ink>Hello", " <b>world"].map(f).join("");
+  assert.equal(out, "Hello <b>world");
 });

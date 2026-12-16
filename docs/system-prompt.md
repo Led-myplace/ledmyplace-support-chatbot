@@ -32,7 +32,7 @@ messages
        <customer_message> the customer's text </customer_message>
 ```
 
-- **Why the policies sit in the system prompt:** they are small (about 7,000 tokens), and having all of them present means the model can always notice a related exception or conflict. With Claude, prompt caching makes this cheap; Llama 3.3's 128K context holds it easily.
+- **Why the policies sit in the system prompt:** they are small (about 7,000 tokens), and having all of them present means the model can always notice a related exception or conflict. With Claude, prompt caching makes this cheap; Nemotron's long context holds it easily.
 - **Why products are retrieved per message:** the catalog is about 2 MB, too large to send every time. Keyword search with exact SKU and model matching picks the few relevant products (see Retrieval in the README).
 - **Why the customer's details stay out:** only the first name reaches the model. Email and phone are validated by the Worker and never sent to the AI provider or logged.
 - **Untrusted data is fenced:** retrieved records and the customer's text are wrapped in tags the system prompt declares as data.
@@ -45,7 +45,7 @@ The provider is chosen with `LLM_PROVIDER` in `wrangler.jsonc`. The same prompt 
 
 | Setting | NVIDIA (default) | Claude (option) | Reason |
 | --- | --- | --- | --- |
-| Model | `meta/llama-3.3-70b-instruct` | `claude-opus-5-5` | Free key available for the demo; Claude for highest rule-following reliability |
+| Model | `nvidia/nemotron-3-super-120b-a12b` | `claude-opus-5-5` | Free key available for the demo; Claude for highest rule-following reliability |
 | Prompt format | One `system` message (instructions + policies), then chat turns | System blocks with prompt caching | Same content, provider-native format |
 | Sampling / reasoning | temperature 0.2, top_p 0.7 | adaptive thinking, effort `low` | Low randomness for factual answers |
 | Streaming | on | on | The typing indicator shows text as it arrives |

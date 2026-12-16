@@ -6,7 +6,7 @@ Rule for this report: a test is marked **Pass** or **Fail** only after it has ac
 
 | Suite | Cases | Run | Pass | Fail | Not run yet |
 | --- | --- | --- | --- | --- | --- |
-| Unit tests (`npm test`) | 35 | 35 | 35 | 0 | 0 |
+| Unit tests (`npm test`) | 37 | 37 | 37 | 0 | 0 |
 | UI and API tests (local Worker) | 8 | 7 | 7 | 0 | 1 |
 | Live conversation tests (`npm run eval`) | 35 | 0 | 0 | 0 | 35 |
 
@@ -14,7 +14,7 @@ The live conversation tests need a deployed Worker with a real AI provider key (
 
 ## Unit tests
 
-Run with `npm test` (Node's built-in test runner) on 2026-12-16: **35 passed, 0 failed.**
+Run with `npm test` (Node's built-in test runner) on 2026-12-16: **37 passed, 0 failed.**
 
 | Area | What is tested |
 | --- | --- |
@@ -24,7 +24,7 @@ Run with `npm test` (Node's built-in test runner) on 2026-12-16: **35 passed, 0 
 | Retrieval | 7 common questions retrieve the right policy record; exact model number (HB08) and full SKU find the product; a pasted product URL finds the product |
 | Catalog builder | Internal merchandising tags removed; warranty taken from description before tags; product with no description handled |
 | Markdown safety | HTML is escaped (no `<img onerror>`); `javascript:` links not rendered; https links and bold rendered |
-| NVIDIA provider | Request goes to the NVIDIA endpoint with the bearer key, Llama model, system + user roles, streaming on; stream chunks split mid-line are reassembled; `length` finish maps to a shortened-answer note; HTTP 401/403/429/500 and network failures map to friendly error kinds without leaking response bodies; provider defaults to NVIDIA |
+| NVIDIA provider | Request goes to the NVIDIA endpoint with the bearer key, configured model, system + user roles, streaming on; stream chunks split mid-line are reassembled; `length` finish maps to a shortened-answer note; HTTP 401/403/429/500 and network failures map to friendly error kinds without leaking response bodies; provider defaults to NVIDIA; a retired model (HTTP 410) falls back to the backup model; `<think>` reasoning is stripped from answers |
 
 ## UI and API tests
 
