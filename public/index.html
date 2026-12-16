@@ -21,7 +21,10 @@
           <div class="brand-sub">AI answers from LEDMyplace's published US policies and catalog</div>
         </div>
       </div>
-      <button id="restart" class="btn-ghost" type="button" hidden>Restart chat</button>
+      <div class="top-actions">
+        <button id="history-btn" class="btn-ghost" type="button" aria-controls="history">My chats</button>
+        <button id="restart" class="btn-ghost" type="button" hidden>New chat</button>
+      </div>
     </header>
 
     <!-- Step 1: mandatory contact form -->
@@ -54,6 +57,7 @@
         <p class="privacy">
           <strong>Why we ask:</strong> a support team needs your name to address you and your email and phone to follow up. All three fields are required.
           In this demo your details are checked and kept only in this browser tab. They are not stored on a server, not sent to the AI model, and not used for marketing or text messages.
+          Your past chats (questions and answers only, without your contact details) are saved in this browser so you can find them under <em>My chats</em>; they are deleted automatically after 30 days, and you can delete them at any time.
           See LEDMyplace's <a href="https://www.ledmyplace.com/pages/privacy-policy" target="_blank" rel="noopener noreferrer">official Privacy Policy</a>.
           Please don't share payment card numbers or passwords in the chat.
         </p>
@@ -71,6 +75,37 @@
         <button id="send" class="btn-primary" type="submit">Send</button>
       </form>
       <p class="counter"><span id="count">0</span>/2000</p>
+    </main>
+
+    <!-- My chats: past conversations saved in this browser -->
+    <main id="history" class="panel history" hidden>
+      <div id="history-list-view">
+        <div class="history-head">
+          <h1>My chats</h1>
+          <button id="history-back" class="btn-ghost" type="button">Back</button>
+        </div>
+        <p class="history-note">Saved only in this browser on this device, never on a server. Chats are deleted automatically after 30 days.</p>
+        <label for="history-search" class="sr-only">Search my chats</label>
+        <input id="history-search" class="history-search" type="search" placeholder="Search my chats" autocomplete="off">
+        <div id="history-list" class="history-list"></div>
+        <p id="history-empty" class="history-empty" hidden>No saved chats yet. Your conversations will appear here, listed by date.</p>
+        <button id="history-clear" class="btn-danger" type="button" hidden>Delete all chats</button>
+      </div>
+      <div id="history-detail" hidden>
+        <div class="history-head">
+          <div>
+            <h1 id="detail-title">Chat</h1>
+            <p id="detail-date" class="history-note"></p>
+          </div>
+          <button id="detail-back" class="btn-ghost" type="button">All chats</button>
+        </div>
+        <div id="detail-messages" class="messages detail-messages" aria-label="Saved conversation"></div>
+        <div class="detail-actions">
+          <button id="detail-continue" class="btn-primary" type="button">Continue this chat</button>
+          <button id="detail-delete" class="btn-danger" type="button">Delete</button>
+        </div>
+        <p id="detail-hint" class="history-note"></p>
+      </div>
     </main>
 
     <footer class="support">

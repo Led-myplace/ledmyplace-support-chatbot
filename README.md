@@ -103,8 +103,17 @@ sequenceDiagram
 ```
 
 - The chat API refuses requests without a valid token, so the form can't be skipped.
-- Email and phone are validated but not stored, logged or sent to the AI model. They stay in the browser tab (sessionStorage) and are cleared by Restart or closing the tab.
+- Email and phone are validated but not stored, logged or sent to the AI model. They stay in the browser tab (sessionStorage) and are cleared by New chat or closing the tab.
 - The form explains why the details are collected, links LEDMyplace's official Privacy Policy, and does not opt anyone into marketing or SMS.
+
+## My chats (conversation history)
+
+Visitors can open **My chats** to see their past conversations, grouped by date (Today, Yesterday, then the full date), search them, reopen one to read it, continue it, or delete one or all.
+
+- **Stored only in the visitor's browser** (`localStorage`, [public/js/history.js](public/js/history.js)), never on a server, so there is nothing extra to set up or pay for in Cloudflare.
+- Saves questions and answers only. Name, email and phone are never written to history.
+- Chats are deleted automatically 30 days after their last message; at most 50 chats are kept.
+- Why not server-side: the welcome form doesn't verify identity, so history keyed by email would let anyone read anyone's chats. Cross-device history would need a verified sign-in (for example an emailed code).
 
 ## Technology stack
 
@@ -161,11 +170,15 @@ The step-by-step beginner guide is in [docs/deployment.md](docs/deployment.md). 
 | --- | --- |
 | ![Desktop](docs/screenshots/chat-desktop.png) | ![Mobile](docs/screenshots/chat-mobile.png) |
 
+| My chats | Reopened chat |
+| --- | --- |
+| ![My chats](docs/screenshots/my-chats.png) | ![Reopened chat](docs/screenshots/my-chats-detail.png) |
+
 _The answers in the chat screenshots are real answers recorded from the production bot on 2026-12-16, replayed into a local copy of the same interface for the screenshot._
 
 ## Test cases
 
-- **39 unit tests** (`npm test`): validation, session tokens, retrieval, catalog normalisation, XSS-safe rendering, the NVIDIA stream parser, error mapping and model fallback. All pass.
+- **44 unit tests** (`npm test`): validation, session tokens, retrieval, catalog normalisation, XSS-safe rendering, chat history (saving, 30-day expiry, delete, date grouping), the NVIDIA stream parser, error mapping and model fallback. All pass.
 - **8 UI and API tests:** missing fields, invalid email and phone, form bypass, API failure, rate limiting, long messages, privacy. 7 run and passed locally; the privacy check (U08) was verified locally against stand-in APIs, since production deliberately doesn't log request bodies.
 - **35 live conversation tests** ([tests/evals.json](tests/evals.json)), covering every category in the brief including prompt injection and confidential-data requests. Each result is recorded with the actual answer in the [testing report](docs/testing-report.md). Run on production on 2026-12-16: 33 passed and 2 failed on the first run; both were fixed and passed on re-test. No case is marked passed until it has been run.
 

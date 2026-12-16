@@ -1,5 +1,6 @@
 import { validateContact, LIMITS } from "./validate.js";
 import { renderMarkdown } from "./markdown.js";
+import { listChats, getChat, saveChat, deleteChat, clearAll, newChatId, groupByDay } from "./history.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE = "lmp-chat-session"; // sessionStorage: cleared when this tab closes
@@ -8,6 +9,7 @@ const state = {
   token: null,
   firstName: "",
   history: [], // [{role, content, time}]
+  chatId: null, // id of this conversation in "My chats"
   busy: false,
   turnstileSiteKey: null,
   turnstileWidget: null,
@@ -15,17 +17,19 @@ const state = {
 
 // ---------- persistence (this browser tab only) ----------
 function save() {
-  sessionStorage.setItem(STORE, JSON.stringify({ token: state.token, firstName: state.firstName, history: state.history }));
+  sessionStorage.setItem(STORE, JSON.stringify({ token: state.token, firstName: state.firstName, history: state.history, chatId: state.chatId }));
+  if (state.chatId) saveChat(state.chatId, state.history);
 }
 function load() {
   try {
     const s = JSON.parse(sessionStorage.getItem(STORE) || "null");
-    if (s?.token) Object.assign(state, { token: s.token, firstName: s.firstName, history: s.history || [] });
+    if (s?.token) Object.assign(state, { token: s.token, firstName: s.firstName, history: s.history || [], chatId: s.chatId || null });
   } catch { /* ignore */ }
 }
 
 // ---------- UI helpers ----------
 const fmtTime = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const fmtDateTime = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 
 function addMessage(role, content, time = Date.now(), opts = {}) {
   const wrap = document.createElement("div");
@@ -46,8 +50,8 @@ function addMessage(role, content, time = Date.now(), opts = {}) {
     b.addEventListener("click", () => { wrap.remove(); opts.retry(); });
     wrap.append(b);
   }
-  $("messages").append(wrap);
-  scrollDown();
+  (opts.into || $("messages")).append(wrap);
+  if (!opts.into) scrollDown();
   return bubble;
 }
 const scrollDown = () => { const m = $("messages"); m.scrollTop = m.scrollHeight; };
@@ -61,6 +65,7 @@ function setBusy(on) {
 
 function showChat(confirmation) {
   $("welcome").hidden = true;
+  $("history").hidden = true;
   $("chat").hidden = false;
   $("restart").hidden = false;
   $("confirmation").textContent = confirmation || "";
@@ -76,6 +81,7 @@ function showChat(confirmation) {
 
 function showWelcome() {
   $("chat").hidden = true;
+  $("history").hidden = true;
   $("restart").hidden = true;
   $("welcome").hidden = false;
   $("contact-form").reset();
@@ -138,7 +144,7 @@ $("contact-form").addEventListener("submit", async (e) => {
       if (window.turnstile && state.turnstileWidget !== null) window.turnstile.reset(state.turnstileWidget);
       return;
     }
-    Object.assign(state, { token: body.token, firstName: body.firstName, history: [] });
+    Object.assign(state, { token: body.token, firstName: body.firstName, history: [], chatId: null });
     save();
     showChat(`Thank you, ${body.firstName}. Your details were received and the chat is ready.`);
   } catch {
@@ -153,6 +159,7 @@ $("contact-form").addEventListener("submit", async (e) => {
 async function sendMessage(text) {
   if (state.busy) return;
   const time = Date.now();
+  if (!state.chatId) state.chatId = newChatId();
   state.history.push({ role: "user", content: text, time });
   save();
   addMessage("user", text, time);
@@ -237,10 +244,122 @@ $("input").addEventListener("keydown", (e) => {
 
 $("restart").addEventListener("click", () => {
   if (state.busy) return;
-  if (!confirm("Restart the conversation? Your chat history and details will be cleared from this tab.")) return;
+  if (!confirm("Start a new chat? This conversation stays in My chats on this device, and you'll enter your details again.")) return;
   sessionStorage.removeItem(STORE);
-  Object.assign(state, { token: null, firstName: "", history: [] });
+  Object.assign(state, { token: null, firstName: "", history: [], chatId: null });
   showWelcome();
+});
+
+// ---------- My chats (history saved in this browser) ----------
+let returnTo = "welcome";
+let openId = null;
+
+function showHistory() {
+  if (state.busy) return;
+  if ($("history").hidden) returnTo = $("chat").hidden ? "welcome" : "chat";
+  $("welcome").hidden = true;
+  $("chat").hidden = true;
+  $("history").hidden = false;
+  $("history-detail").hidden = true;
+  $("history-list-view").hidden = false;
+  renderHistoryList();
+  $("history-back").focus();
+}
+
+function leaveHistory() {
+  $("history").hidden = true;
+  if (returnTo === "chat" && state.token) { $("chat").hidden = false; $("input").focus(); }
+  else showWelcome();
+}
+
+function renderHistoryList() {
+  const all = listChats();
+  const q = $("history-search").value.trim().toLowerCase();
+  const chats = q ? all.filter((c) => c.messages.some((m) => m.content.toLowerCase().includes(q))) : all;
+  const list = $("history-list");
+  list.innerHTML = "";
+  $("history-empty").hidden = chats.length > 0;
+  $("history-empty").textContent = all.length && q ? "No chats match your search." : "No saved chats yet. Your conversations will appear here, listed by date.";
+  $("history-clear").hidden = all.length === 0;
+  for (const g of groupByDay(chats)) {
+    const sec = document.createElement("section");
+    sec.className = "history-group";
+    const h = document.createElement("h2");
+    h.textContent = g.label;
+    sec.append(h);
+    for (const c of g.chats) {
+      const item = document.createElement("div");
+      item.className = "history-item";
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "history-open";
+      const title = document.createElement("div");
+      title.className = "history-title";
+      title.textContent = c.title || "Conversation";
+      const meta = document.createElement("div");
+      meta.className = "history-meta";
+      const n = c.messages.filter((m) => m.role === "user").length;
+      meta.textContent = `${fmtTime(c.updated)} · ${n} question${n === 1 ? "" : "s"}${c.id === state.chatId ? " · current chat" : ""}`;
+      open.append(title, meta);
+      open.addEventListener("click", () => openDetail(c.id));
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "history-del";
+      del.textContent = "Delete";
+      del.setAttribute("aria-label", `Delete chat: ${c.title}`);
+      del.addEventListener("click", () => removeChat(c.id));
+      item.append(open, del);
+      sec.append(item);
+    }
+    list.append(sec);
+  }
+}
+
+function openDetail(id) {
+  const c = getChat(id);
+  if (!c) return renderHistoryList();
+  openId = id;
+  $("history-list-view").hidden = true;
+  $("history-detail").hidden = false;
+  $("detail-title").textContent = c.title || "Conversation";
+  $("detail-date").textContent = `Started ${fmtDateTime(c.started)} · last message ${fmtDateTime(c.updated)}`;
+  const box = $("detail-messages");
+  box.innerHTML = "";
+  for (const m of c.messages) addMessage(m.role, m.content, m.time, { into: box });
+  box.scrollTop = 0;
+  const canContinue = Boolean(state.token);
+  $("detail-continue").hidden = !canContinue;
+  $("detail-hint").textContent = canContinue ? "" : "To continue this chat, go back and start a chat with your details first.";
+  $("detail-back").focus();
+}
+
+function removeChat(id) {
+  if (!confirm("Delete this chat from this device? This can't be undone.")) return;
+  deleteChat(id);
+  if (id === state.chatId) state.chatId = null;
+  save();
+  showHistory();
+}
+
+$("history-btn").addEventListener("click", showHistory);
+$("history-back").addEventListener("click", leaveHistory);
+$("history-search").addEventListener("input", renderHistoryList);
+$("detail-back").addEventListener("click", showHistory);
+$("detail-delete").addEventListener("click", () => openId && removeChat(openId));
+$("history-clear").addEventListener("click", () => {
+  if (!confirm("Delete all saved chats from this device? This can't be undone.")) return;
+  clearAll();
+  state.chatId = null;
+  save();
+  renderHistoryList();
+});
+$("detail-continue").addEventListener("click", () => {
+  const c = getChat(openId);
+  if (!c || !state.token) return;
+  state.chatId = c.id;
+  state.history = c.messages.map((m) => ({ ...m }));
+  save();
+  showChat(`Continuing your chat from ${fmtDateTime(c.started)}.`);
 });
 
 // ---------- start ----------

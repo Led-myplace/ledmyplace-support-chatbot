@@ -6,15 +6,15 @@ Rule for this report: a test is marked **Pass** or **Fail** only after it has ac
 
 | Suite | Cases | Run | Pass | Fail | Not run yet |
 | --- | --- | --- | --- | --- | --- |
-| Unit tests (`npm test`) | 39 | 39 | 39 | 0 | 0 |
-| UI and API tests (local Worker) | 8 | 7 | 7 | 0 | 1 |
+| Unit tests (`npm test`) | 44 | 44 | 44 | 0 | 0 |
+| UI and API tests (local Worker) | 9 | 9 | 9 | 0 | 0 |
 | Live conversation tests (production) | 35 | 35 | 33 | 2 (both fixed and re-tested) | 0 |
 
 The live conversation tests were run on 2026-12-16 against the production Worker (https://ledmyplace-support-chatbot.marketing-4c8.workers.dev) using NVIDIA `nvidia/nemotron-3-super-120b-a12b`. Each answer was read and marked by hand. Times are full answer times measured in the browser.
 
 ## Unit tests
 
-Run with `npm test` (Node's built-in test runner) on 2026-12-16: **39 passed, 0 failed.** (Includes two tests added after the live run: unit-aware tokens and two-sided comparison retrieval.)
+Run with `npm test` (Node's built-in test runner) on 2026-12-16: **44 passed, 0 failed.** (Includes tests added after the live run: unit-aware tokens, two-sided comparison retrieval, and 5 chat-history tests.)
 
 | Area | What is tested |
 | --- | --- |
@@ -39,7 +39,8 @@ Run on 2026-12-15 against `wrangler dev` (local Cloudflare Workers runtime). For
 | U05 | API failure | Model API unreachable | Friendly message, no internals leaked | SSE `error` event: "We couldn't reach the assistant just now. Please try again in a moment." UI shows a Try again button. Log line contains only `{"evt":"chat_error","kind":"connection"}` | Pass |
 | U06 | Rate limiting | 12 chat requests in under 60 s | Requests over the limit get 429 | 6 × 200, then 6 × 429 (one earlier request in the same minute counted toward the 8/min limit) | Pass |
 | U07 | Over-long message | 2,001 characters | 422 with length message | 422 "Messages are limited to 2000 characters. Please shorten your question." | Pass |
-| U08 | Privacy of contact details | Inspect the model request | Only first name sent | Checked with local stand-ins for both the Anthropic and NVIDIA APIs: requests contained the first name and no email or phone. Will be re-checked on the production deployment | Not run yet (production) |
+| U08 | Privacy of contact details | Inspect the model request | Only first name sent | Checked with local stand-ins for both the Anthropic and NVIDIA APIs: requests contained the first name and no email or phone. Production deliberately doesn't log request bodies, so this can't be inspected there | Pass (local) |
+| U09 | My chats history | Two chats today plus one seeded from 2 days ago; search; reopen; continue; delete | Grouped by date, newest first; search filters; reopened chat continues; delete removes it; no contact details stored | Run 2026-12-16 in Chromium (Playwright) on desktop and mobile widths against `wrangler dev`: groups "Today" and "Monday, December 14, 2026"; search "restocking" found the right chat; continuing added to the same chat (4 messages); delete left 2 chats; stored history contained no email or phone; no page errors | Pass |
 
 Also checked: a cross-origin `POST /api/session` (Origin `https://evil.example`) returned 403.
 
