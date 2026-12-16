@@ -4,7 +4,7 @@
 
 **Live demo:** _added after deployment_ · **Docs:** [System prompt](docs/system-prompt.md) · [Knowledge base](docs/knowledge-base.md) · [Testing report](docs/testing-report.md) · [Deployment guide](docs/deployment.md)
 
-An AI support assistant that answers customer questions about LEDMyplace, a US LED lighting retailer. It uses **only** information published on the official US website, cites the page each answer comes from, and refers customers to human support when the website doesn't answer the question. It runs on Claude (Anthropic API) and Cloudflare Workers.
+An AI support assistant that answers customer questions about LEDMyplace, a US LED lighting retailer. It uses **only** information published on the official US website, cites the page each answer comes from, and refers customers to human support when the website doesn't answer the question. It runs on Cloudflare Workers with a pluggable AI provider: Llama 3.3 70B via the NVIDIA API Catalog by default, or Claude via the Anthropic API with one setting.
 
 ![Chat on desktop (local preview)](docs/screenshots/chat-desktop-local-preview.png)
 
@@ -24,7 +24,7 @@ The goal was a company-specific assistant that is:
 
 - Answer questions on company info, products and specs, comparisons, pricing, shipping, returns, refunds, cancellation, warranty, payment, privacy, terms and installation from verified sources.
 - Require name, email and phone before chat starts, with client- and server-side validation.
-- Run on free Cloudflare services, with the Anthropic API as the only cost.
+- Run on free Cloudflare services and a free NVIDIA API key, with Claude available as a paid option.
 - Document the prompt engineering, test it with 35+ cases, and deploy it publicly.
 
 ## Prompt engineering methodology
@@ -90,7 +90,7 @@ Product facts are taken only from titles, descriptions and variant data. Product
 sequenceDiagram
   participant B as Browser
   participant W as Cloudflare Worker
-  participant C as Claude (Anthropic API)
+  participant C as AI model (NVIDIA Llama or Claude)
   B->>B: Validate name, email, phone (instant errors)
   B->>W: POST /api/session (+ Turnstile token)
   W->>W: Validate again on the server, check Turnstile, rate limit
@@ -110,7 +110,8 @@ sequenceDiagram
 
 | Layer | Technology | Cost |
 | --- | --- | --- |
-| AI model | Claude Opus 5.5 via the Anthropic API (official `@anthropic-ai/sdk`) | Pay as you go |
+| AI model (default) | Llama 3.3 70B Instruct via the NVIDIA API Catalog (OpenAI-compatible API) | Free developer access, rate-limited |
+| AI model (option) | Claude Opus 5.5 via the Anthropic API (official `@anthropic-ai/sdk`) | Pay as you go |
 | Backend and hosting | Cloudflare Workers with static assets | Free plan |
 | Bot protection | Cloudflare Turnstile | Free |
 | Rate limiting | Workers rate-limiting binding | Free |
@@ -130,7 +131,7 @@ flowchart LR
     CHAT["/api/chat<br/>token, rate limit, retrieval"]
     KB[(policies.json<br/>products.json)]
   end
-  A[Anthropic API<br/>Claude Opus 5.5]
+  A[AI provider<br/>NVIDIA Llama 3.3 70B<br/>or Claude Opus 5.5]
   UI --> S
   UI --> SES
   UI --> CHAT
@@ -146,7 +147,9 @@ flowchart LR
 
 ## Deployment
 
-The step-by-step beginner guide is in [docs/deployment.md](docs/deployment.md). In short: create the accounts, add two GitHub secrets (Cloudflare token and account ID), and add three Worker secrets in the Cloudflare dashboard (Anthropic key, session secret, Turnstile secret). Every push to `main` then tests and deploys automatically. The API key never touches GitHub or the browser.
+The step-by-step beginner guide is in [docs/deployment.md](docs/deployment.md). In short: create the accounts, add two GitHub secrets (Cloudflare token and account ID), and add three Worker secrets in the Cloudflare dashboard (`NVIDIA_API_KEY`, session secret, Turnstile secret). Every push to `main` then tests and deploys automatically. The API key never touches GitHub or the browser.
+
+**Provider switch:** `LLM_PROVIDER` in `wrangler.jsonc` selects `nvidia` (default) or `anthropic`. Both share the same system prompt, knowledge base, retrieval and safety layers (`src/llm.js`), which makes the prompt design portable across models and lets the same test suite compare them.
 
 ## Screenshots
 
@@ -162,7 +165,7 @@ _The chat screenshots are local previews with a simulated model reply, taken to 
 
 ## Test cases
 
-- **28 unit tests** (`npm test`): validation, session tokens, retrieval, catalog normalisation, XSS-safe rendering. All pass.
+- **35 unit tests** (`npm test`): validation, session tokens, retrieval, catalog normalisation, XSS-safe rendering, and the NVIDIA stream parser and error mapping. All pass.
 - **8 UI and API tests:** missing fields, invalid email and phone, form bypass, API failure, rate limiting, long messages, privacy. 7 run and passed locally; 1 awaits production.
 - **35 live conversation tests** ([tests/evals.json](tests/evals.json)), covering every category in the brief including prompt injection and confidential-data requests. Each result is recorded with the actual answer in the [testing report](docs/testing-report.md). No case is marked passed until it has been run.
 
@@ -190,7 +193,7 @@ _The chat screenshots are local previews with a simulated model reply, taken to 
 prompts/system.md          System prompt
 kb/policies.json           Verified policy records (hand-maintained)
 kb/products.json           Product catalog (generated)
-src/                       Worker: routing, sessions, retrieval, prompt assembly
+src/                       Worker: routing, sessions, retrieval, prompt assembly, AI provider adapters (llm.js)
 public/                    Frontend (HTML, CSS, JS; validation shared with the Worker)
 scripts/                   build-catalog, verify-policies, run-evals
 tests/                     Unit tests and live conversation test cases

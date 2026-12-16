@@ -6,7 +6,7 @@
 //   node scripts/run-evals.mjs https://your-worker.workers.dev
 //   node scripts/run-evals.mjs http://localhost:8787 --only C12,C13
 //
-// Each run costs real API usage (about $0.03 per case with Claude Opus 5.5).
+// Each run uses real API calls (NVIDIA free tier is rate-limited; Claude costs about $0.03 per case).
 // Automatic checks are only a first pass: review every answer before marking Pass.
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";

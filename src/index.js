@@ -4,13 +4,13 @@
 //   POST /api/chat     -> answers one customer message (streamed as Server-Sent Events)
 // Everything else is served from public/ by the static assets binding.
 
-import Anthropic from "@anthropic-ai/sdk";
 import policies from "../kb/policies.json";
 import catalog from "../kb/products.json";
 import { validateContact, validateChat } from "../public/js/validate.js";
 import { signSession, verifySession } from "./session.js";
 import { createRetriever } from "./retrieval.js";
 import { buildSystem, buildUserTurn } from "./prompt.js";
+import { streamReply, isConfigured, providerOf, LlmError } from "./llm.js";
 
 const retriever = createRetriever(policies, catalog);
 const SYSTEM = buildSystem(policies);
@@ -87,22 +87,14 @@ async function handleSession(request, env, ip) {
 }
 
 function friendlyApiError(err) {
-  if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
-    return { status: 503, message: `The assistant is temporarily unavailable. Please contact LEDMyplace at ${SUPPORT}.`, log: "auth" };
-  }
-  if (err instanceof Anthropic.RateLimitError) {
-    return { status: 503, message: "The assistant is busy right now. Please try again in a minute.", log: "rate_limit" };
-  }
-  if (err instanceof Anthropic.APIConnectionTimeoutError) {
-    return { status: 504, message: "The assistant took too long to respond. Please try again.", log: "timeout" };
-  }
-  if (err instanceof Anthropic.APIConnectionError) {
-    return { status: 502, message: "We couldn't reach the assistant just now. Please try again in a moment.", log: "connection" };
-  }
-  if (err instanceof Anthropic.APIError) {
-    return { status: 502, message: `Something went wrong on our side. Please try again, or contact LEDMyplace at ${SUPPORT}.`, log: `api_${err.status}` };
-  }
-  return { status: 500, message: `Something went wrong. Please try again, or contact LEDMyplace at ${SUPPORT}.`, log: "unknown" };
+  const kind = err instanceof LlmError ? err.kind : "unknown";
+  const messages = {
+    auth: `The assistant is temporarily unavailable. Please contact LEDMyplace at ${SUPPORT}.`,
+    rate_limit: "The assistant is busy right now. Please try again in a minute.",
+    timeout: "The assistant took too long to respond. Please try again.",
+    connection: "We couldn't reach the assistant just now. Please try again in a moment.",
+  };
+  return { message: messages[kind] || `Something went wrong on our side. Please try again, or contact LEDMyplace at ${SUPPORT}.`, log: kind };
 }
 
 async function handleChat(request, env, ip, ctx) {
@@ -116,7 +108,7 @@ async function handleChat(request, env, ip, ctx) {
   if (!body) return json({ error: "Invalid request." }, 400);
   const check = validateChat(body);
   if (!check.ok) return json({ error: check.error }, 422);
-  if (!env.ANTHROPIC_API_KEY) return json({ error: `The assistant is not configured yet. Please contact LEDMyplace at ${SUPPORT}.` }, 503);
+  if (!isConfigured(env)) return json({ error: `The assistant is not configured yet. Please contact LEDMyplace at ${SUPPORT}.` }, 503);
 
   const { message, history } = check.value;
   const lastUser = [...history].reverse().find((t) => t.role === "user")?.content || "";
@@ -130,7 +122,6 @@ async function handleChat(request, env, ip, ctx) {
     sources: policies.sources,
   });
 
-  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 60_000 });
   const encoder = new TextEncoder();
   const { readable, writable } = new TransformStream();
   const writer = writable.getWriter();
@@ -139,36 +130,28 @@ async function handleChat(request, env, ip, ctx) {
   const run = async () => {
     let text = "";
     try {
-      const stream = client.beta.messages.stream({
-        model: env.MODEL || "claude-opus-5-5",
-        max_tokens: 4000,
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-        thinking: { type: "adaptive" },
-        output_config: { effort: "low" },
-        system: SYSTEM,
-        messages: [...history, { role: "user", content: userTurn }],
-      });
-      for await (const event of stream) {
-        if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-          text += event.delta.text;
-          await send("delta", { text: event.delta.text });
+      let final = { stopReason: null, model: null, usage: null };
+      for await (const ev of streamReply({ env, system: SYSTEM, messages: [...history, { role: "user", content: userTurn }] })) {
+        if (ev.type === "text") {
+          text += ev.text;
+          await send("delta", { text: ev.text });
+        } else if (ev.type === "end") {
+          final = ev;
         }
       }
-      const final = await stream.finalMessage();
-      if (final.stop_reason === "refusal") {
+      if (final.stopReason === "refusal") {
         await send("replace", { text: `I'm sorry, I can't help with that request. For anything about LEDMyplace products or orders, please contact ${SUPPORT}.` });
       } else if (!text.trim()) {
         await send("replace", { text: `I'm sorry, I couldn't generate a response just now. Please try again, or contact LEDMyplace at ${SUPPORT}.` });
-      } else if (final.stop_reason === "max_tokens") {
+      } else if (final.stopReason === "max_tokens") {
         await send("delta", { text: "\n\n(Response shortened. Please ask a narrower question for more detail.)" });
       }
       // Log only operational metrics: never customer text or contact details.
-      console.log(JSON.stringify({ evt: "chat_ok", model: final.model, stop: final.stop_reason, usage: final.usage }));
+      console.log(JSON.stringify({ evt: "chat_ok", provider: providerOf(env), model: final.model, stop: final.stopReason, usage: final.usage }));
       await send("done", {});
     } catch (err) {
       const f = friendlyApiError(err);
-      console.log(JSON.stringify({ evt: "chat_error", kind: f.log }));
+      console.log(JSON.stringify({ evt: "chat_error", provider: providerOf(env), kind: f.log }));
       await send("error", { message: f.message, partial: Boolean(text) });
     } finally {
       await writer.close();

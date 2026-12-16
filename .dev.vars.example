@@ -1,5 +1,7 @@
 # Copy to .dev.vars for local development (never commit .dev.vars).
-ANTHROPIC_API_KEY=sk-ant-your-key-here
+NVIDIA_API_KEY=nvapi-your-key-here
+# Only needed if LLM_PROVIDER is "anthropic":
+# ANTHROPIC_API_KEY=sk-ant-your-key-here
 SESSION_SECRET=replace-with-a-long-random-string
 # Cloudflare's always-pass Turnstile TEST secret, for local use only:
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA

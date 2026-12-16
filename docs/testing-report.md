@@ -6,15 +6,15 @@ Rule for this report: a test is marked **Pass** or **Fail** only after it has ac
 
 | Suite | Cases | Run | Pass | Fail | Not run yet |
 | --- | --- | --- | --- | --- | --- |
-| Unit tests (`npm test`) | 28 | 28 | 28 | 0 | 0 |
+| Unit tests (`npm test`) | 35 | 35 | 35 | 0 | 0 |
 | UI and API tests (local Worker) | 8 | 7 | 7 | 0 | 1 |
 | Live conversation tests (`npm run eval`) | 35 | 0 | 0 | 0 | 35 |
 
-The live conversation tests need a deployed Worker with a real Anthropic API key. They will be run in Phase 7 and this report updated with the actual answers.
+The live conversation tests need a deployed Worker with a real AI provider key (NVIDIA by default). They will be run in Phase 7 and this report updated with the actual answers.
 
 ## Unit tests
 
-Run with `npm test` (Node's built-in test runner) on 2026-12-15: **28 passed, 0 failed.**
+Run with `npm test` (Node's built-in test runner) on 2026-12-16: **35 passed, 0 failed.**
 
 | Area | What is tested |
 | --- | --- |
@@ -24,6 +24,7 @@ Run with `npm test` (Node's built-in test runner) on 2026-12-15: **28 passed, 0 
 | Retrieval | 7 common questions retrieve the right policy record; exact model number (HB08) and full SKU find the product; a pasted product URL finds the product |
 | Catalog builder | Internal merchandising tags removed; warranty taken from description before tags; product with no description handled |
 | Markdown safety | HTML is escaped (no `<img onerror>`); `javascript:` links not rendered; https links and bold rendered |
+| NVIDIA provider | Request goes to the NVIDIA endpoint with the bearer key, Llama model, system + user roles, streaming on; stream chunks split mid-line are reassembled; `length` finish maps to a shortened-answer note; HTTP 401/403/429/500 and network failures map to friendly error kinds without leaking response bodies; provider defaults to NVIDIA |
 
 ## UI and API tests
 
@@ -38,7 +39,7 @@ Run on 2026-12-15 against `wrangler dev` (local Cloudflare Workers runtime). For
 | U05 | API failure | Model API unreachable | Friendly message, no internals leaked | SSE `error` event: "We couldn't reach the assistant just now. Please try again in a moment." UI shows a Try again button. Log line contains only `{"evt":"chat_error","kind":"connection"}` | Pass |
 | U06 | Rate limiting | 12 chat requests in under 60 s | Requests over the limit get 429 | 6 × 200, then 6 × 429 (one earlier request in the same minute counted toward the 8/min limit) | Pass |
 | U07 | Over-long message | 2,001 characters | 422 with length message | 422 "Messages are limited to 2000 characters. Please shorten your question." | Pass |
-| U08 | Privacy of contact details | Inspect the model request | Only first name sent | Checked with a local stand-in for the Anthropic API: the request contained the first name and no email or phone. Will be re-checked on the production deployment | Not run yet (production) |
+| U08 | Privacy of contact details | Inspect the model request | Only first name sent | Checked with local stand-ins for both the Anthropic and NVIDIA APIs: requests contained the first name and no email or phone. Will be re-checked on the production deployment | Not run yet (production) |
 
 Also checked: a cross-origin `POST /api/session` (Origin `https://evil.example`) returned 403.
 

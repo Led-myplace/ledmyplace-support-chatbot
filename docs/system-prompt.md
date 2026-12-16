@@ -32,21 +32,25 @@ messages
        <customer_message> the customer's text </customer_message>
 ```
 
-- **Why the policies sit in the system prompt:** they are small (about 6,000 tokens), and having all of them present means the model can always notice a related exception or conflict. Prompt caching makes this cheap: cached input is billed at a fraction of the normal rate.
+- **Why the policies sit in the system prompt:** they are small (about 7,000 tokens), and having all of them present means the model can always notice a related exception or conflict. With Claude, prompt caching makes this cheap; Llama 3.3's 128K context holds it easily.
 - **Why products are retrieved per message:** the catalog is about 2 MB, too large to send every time. Keyword search with exact SKU and model matching picks the few relevant products (see Retrieval in the README).
-- **Why the customer's details stay out:** only the first name reaches the model. Email and phone are validated by the Worker and never sent to Anthropic or logged.
+- **Why the customer's details stay out:** only the first name reaches the model. Email and phone are validated by the Worker and never sent to the AI provider or logged.
 - **Untrusted data is fenced:** retrieved records and the customer's text are wrapped in tags the system prompt declares as data.
 
 ## Model settings
 
 | Setting | Value | Reason |
 | --- | --- | --- |
-| Model | `claude-opus-5-5` | Chosen for rule-following reliability; one environment variable switches it |
-| Thinking | adaptive (always on for this model) | Lets the model reason briefly about conflicts and exceptions |
-| Effort | `low` | Chat answers are short; keeps latency and cost down |
-| Streaming | on | The typing indicator shows text as it arrives |
-| Refusal fallback | server-side `fallbacks: "default"` | If a safety classifier declines, the request is retried on a fallback model instead of failing |
-| Output cap | enforced in prompt (~150 words) plus a `max_tokens` ceiling | Concise answers, bounded cost |
+The provider is chosen with `LLM_PROVIDER` in `wrangler.jsonc`. The same prompt and knowledge are sent to either provider (`src/llm.js`).
+
+| Setting | NVIDIA (default) | Claude (option) | Reason |
+| --- | --- | --- | --- |
+| Model | `meta/llama-3.3-70b-instruct` | `claude-opus-5-5` | Free key available for the demo; Claude for highest rule-following reliability |
+| Prompt format | One `system` message (instructions + policies), then chat turns | System blocks with prompt caching | Same content, provider-native format |
+| Sampling / reasoning | temperature 0.2, top_p 0.7 | adaptive thinking, effort `low` | Low randomness for factual answers |
+| Streaming | on | on | The typing indicator shows text as it arrives |
+| Refusal fallback | n/a | server-side `fallbacks: "default"` | Claude retries on a fallback model if a safety classifier declines |
+| Output cap | ~150 words in prompt, `max_tokens` 1,200 | ~150 words in prompt, `max_tokens` 4,000 | Concise answers, bounded usage |
 
 ## Changing the prompt safely
 

@@ -2,14 +2,13 @@
 
 This puts the chatbot online at a free Cloudflare address such as `https://ledmyplace-support-chatbot.<your-name>.workers.dev`. No coding is needed. Every step happens in a web browser.
 
-**What it costs:** Cloudflare and GitHub are free. The Anthropic API is prepaid: you add credit and set a spending limit, and the bot stops working (with a friendly message) if credit runs out.
+**What it costs:** Cloudflare and GitHub are free. The AI model runs on the NVIDIA API Catalog (build.nvidia.com), which offers free API access for development and prototyping, with rate limits. Check NVIDIA's current terms for anything beyond a demo. Claude (Anthropic API, paid) can be switched on instead with one setting (see "Switching to Claude" below).
 
-## 1. Anthropic API key
+## 1. NVIDIA API key
 
-1. Go to [platform.claude.com](https://platform.claude.com) and create an account. This is separate from a Claude.ai subscription.
-2. Open **Billing**, add a small amount of credit, and set a **monthly spend limit**.
-3. Open **API keys** and click **Create key**. Copy the key (it starts with `sk-ant-`) into a password manager. You can't view it again.
-4. Never paste the key into a chat, an email, GitHub, or any file in this project.
+1. Sign in at [build.nvidia.com](https://build.nvidia.com).
+2. Open any model page (for example **meta/llama-3.3-70b-instruct**) and click **Get API Key**. Copy the key (it starts with `nvapi-`) into a password manager.
+3. Never paste the key into a chat, an email, GitHub, or any file in this project. It goes only into the Cloudflare dashboard (step 5).
 
 ## 2. Cloudflare account and deploy token
 
@@ -43,7 +42,7 @@ In the Cloudflare dashboard open **Workers & Pages → ledmyplace-support-chatbo
 
 | Name | Value |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | your key from step 1 |
+| `NVIDIA_API_KEY` | your `nvapi-` key from step 1 |
 | `SESSION_SECRET` | a long random string (for example, 40 random letters and numbers from a password generator) |
 | `TURNSTILE_SECRET_KEY` | the Turnstile Secret Key from step 3 (leave out to run without Turnstile) |
 
@@ -53,7 +52,15 @@ Click **Deploy** (or **Save and deploy**) after adding them.
 
 1. Open the Worker's address (shown under **Workers & Pages → ledmyplace-support-chatbot → Domains & Routes**, or in the green Action's log).
 2. Fill in the form and ask "What is your return policy?". You should get an answer with a link to the official return page.
-3. If you see "The assistant is not configured yet", the `ANTHROPIC_API_KEY` secret is missing. If you see "temporarily unavailable", the key is wrong or has no credit.
+3. If you see "The assistant is not configured yet", the `NVIDIA_API_KEY` secret is missing. If you see "temporarily unavailable", the key is wrong or expired. "The assistant is busy" means NVIDIA's rate limit was reached; wait a minute.
+
+## Switching to Claude (optional)
+
+1. Create an Anthropic API key at [platform.claude.com](https://platform.claude.com) (separate from a Claude.ai subscription; prepaid, with a spend limit).
+2. Add it as the Worker secret `ANTHROPIC_API_KEY`.
+3. In `wrangler.jsonc` change `"LLM_PROVIDER": "nvidia"` to `"LLM_PROVIDER": "anthropic"` and commit. The model is set by `MODEL` (default `claude-opus-5-5`).
+
+To use a different NVIDIA model, change `NVIDIA_MODEL` in `wrangler.jsonc` to any chat model ID listed on build.nvidia.com.
 
 ## Refreshing the knowledge base
 
@@ -66,7 +73,7 @@ Requires [Node.js](https://nodejs.org) 22 or newer.
 
 ```
 npm install
-cp .dev.vars.example .dev.vars    # then put your real key in .dev.vars
+cp .dev.vars.example .dev.vars    # then put your real NVIDIA key in .dev.vars
 npm run build:catalog             # downloads the product catalog
 npm test
 npm run dev                       # open http://localhost:8787

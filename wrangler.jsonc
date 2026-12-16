@@ -14,14 +14,20 @@
   },
   "observability": { "enabled": true },
   "vars": {
-    // Claude model. Change here to switch models (e.g. "claude-sonnet-5-5").
+    // AI provider: "nvidia" (NVIDIA API Catalog, free key from build.nvidia.com)
+    // or "anthropic" (Claude, paid key from platform.claude.com).
+    "LLM_PROVIDER": "nvidia",
+    // Model used when LLM_PROVIDER is "nvidia" (any chat model ID from build.nvidia.com).
+    "NVIDIA_MODEL": "meta/llama-3.3-70b-instruct",
+    // Model used when LLM_PROVIDER is "anthropic".
     "MODEL": "claude-opus-5-5",
     // Cloudflare Turnstile site key (public). The value below is Cloudflare's
     // always-pass TEST key for local development; replace it in production.
     "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
   },
   // Secrets (never in this file): set with `npx wrangler secret put NAME`
-  //   ANTHROPIC_API_KEY      - from the Anthropic Console
+  //   NVIDIA_API_KEY         - from build.nvidia.com (when LLM_PROVIDER is "nvidia")
+  //   ANTHROPIC_API_KEY      - from the Anthropic Console (when LLM_PROVIDER is "anthropic")
   //   SESSION_SECRET         - any long random string
   //   TURNSTILE_SECRET_KEY   - from the Cloudflare Turnstile dashboard
   "ratelimits": [
