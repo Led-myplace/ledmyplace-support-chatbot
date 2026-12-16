@@ -104,7 +104,7 @@ sequenceDiagram
 
 - The chat API refuses requests without a valid token, so the form can't be skipped.
 - Email and phone are validated but not stored, logged or sent to the AI model. They stay in the browser tab (sessionStorage) and are cleared by New chat or closing the tab.
-- The form explains why the details are collected, links LEDMyplace's official Privacy Policy, and does not opt anyone into marketing or SMS.
+- The form links LEDMyplace's official Privacy Policy and does not opt anyone into marketing or SMS.
 
 ## My chats (conversation history)
 

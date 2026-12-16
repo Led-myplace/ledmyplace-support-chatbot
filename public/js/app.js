@@ -71,7 +71,7 @@ function showChat(confirmation) {
   $("confirmation").textContent = confirmation || "";
   $("messages").innerHTML = "";
   if (!state.history.length) {
-    const hello = `Thanks, ${state.firstName}! How can I help you today? I can answer questions about LEDMyplace products, shipping, returns and refunds, cancellations, warranty, payment and privacy, using LEDMyplace's published information.`;
+    const hello = `Thanks, ${state.firstName}! How can I help you today?`;
     state.history.push({ role: "assistant", content: hello, time: Date.now(), greeting: true });
     save();
   }
