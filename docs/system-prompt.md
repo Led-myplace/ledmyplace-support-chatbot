@@ -50,7 +50,7 @@ The provider is chosen with `LLM_PROVIDER` in `wrangler.jsonc`. The same prompt 
 | Sampling / reasoning | temperature 0.2, top_p 0.7 | adaptive thinking, effort `low` | Low randomness for factual answers |
 | Streaming | on | on | The typing indicator shows text as it arrives |
 | Refusal fallback | n/a | server-side `fallbacks: "default"` | Claude retries on a fallback model if a safety classifier declines |
-| Output cap | ~150 words in prompt, `max_tokens` 900 | ~150 words in prompt, `max_tokens` 4,000 | Concise answers, bounded usage |
+| Output cap | ~150 words in prompt, `max_tokens` 1,200 | ~150 words in prompt, `max_tokens` 4,000 | Concise answers, bounded usage |
 
 ## Changing the prompt safely
 

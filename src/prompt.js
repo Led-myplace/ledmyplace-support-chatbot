@@ -41,5 +41,7 @@ ${products.length ? products.map((p) => formatProduct(p)).join("\n\n") : "(no ma
 
 <customer_message>
 ${escapeTag(message)}
-</customer_message>`;
+</customer_message>
+
+Reply within about 150 words (a compact table may run longer). For a broad policy question give only the most important points and offer more detail. Cite the source URL.`;
 }

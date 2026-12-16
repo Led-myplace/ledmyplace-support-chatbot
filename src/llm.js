@@ -79,7 +79,7 @@ async function nvidiaRequest({ env, model, systemText, messages, fetchImpl }) {
         messages: [{ role: "system", content: systemText }, ...messages],
         temperature: 0.2,
         top_p: 0.7,
-        max_tokens: 900,
+        max_tokens: 1200,
         stream: true,
         // Nemotron reasoning models: answer directly (faster). Ignored by models without this option.
         chat_template_kwargs: { enable_thinking: false },
