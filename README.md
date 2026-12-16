@@ -2,11 +2,11 @@
 
 > **Independent portfolio project.** This project is not affiliated with, endorsed by, or commissioned by LEDMyplace. The live demo is not an official LEDMyplace customer service channel. For real support, contact LEDMyplace at 815-697-5223 or info@ledmyplace.com.
 
-**Live demo:** _added after deployment_ · **Docs:** [System prompt](docs/system-prompt.md) · [Knowledge base](docs/knowledge-base.md) · [Testing report](docs/testing-report.md) · [Deployment guide](docs/deployment.md)
+**Live demo:** https://ledmyplace-support-chatbot.marketing-4c8.workers.dev · **Docs:** [System prompt](docs/system-prompt.md) · [Knowledge base](docs/knowledge-base.md) · [Testing report](docs/testing-report.md) · [Deployment guide](docs/deployment.md)
 
 An AI support assistant that answers customer questions about LEDMyplace, a US LED lighting retailer. It uses **only** information published on the official US website, cites the page each answer comes from, and refers customers to human support when the website doesn't answer the question. It runs on Cloudflare Workers with a pluggable AI provider: Nemotron 3 Super via the NVIDIA API Catalog by default, or Claude via the Anthropic API with one setting.
 
-![Chat on desktop (local preview)](docs/screenshots/chat-desktop-local-preview.png)
+![Chat on desktop](docs/screenshots/chat-desktop.png)
 
 ## Problem statement
 
@@ -159,15 +159,15 @@ The step-by-step beginner guide is in [docs/deployment.md](docs/deployment.md). 
 
 | Chat, desktop | Chat, mobile |
 | --- | --- |
-| ![Desktop](docs/screenshots/chat-desktop-local-preview.png) | ![Mobile](docs/screenshots/chat-mobile-local-preview.png) |
+| ![Desktop](docs/screenshots/chat-desktop.png) | ![Mobile](docs/screenshots/chat-mobile.png) |
 
-_The chat screenshots are local previews with a simulated model reply, taken to check the interface. They will be replaced by production screenshots with real answers after deployment._
+_The answers in the chat screenshots are real answers recorded from the production bot on 2026-12-16, replayed into a local copy of the same interface for the screenshot._
 
 ## Test cases
 
-- **37 unit tests** (`npm test`): validation, session tokens, retrieval, catalog normalisation, XSS-safe rendering, the NVIDIA stream parser, error mapping and model fallback. All pass.
-- **8 UI and API tests:** missing fields, invalid email and phone, form bypass, API failure, rate limiting, long messages, privacy. 7 run and passed locally; 1 awaits production.
-- **35 live conversation tests** ([tests/evals.json](tests/evals.json)), covering every category in the brief including prompt injection and confidential-data requests. Each result is recorded with the actual answer in the [testing report](docs/testing-report.md). No case is marked passed until it has been run.
+- **39 unit tests** (`npm test`): validation, session tokens, retrieval, catalog normalisation, XSS-safe rendering, the NVIDIA stream parser, error mapping and model fallback. All pass.
+- **8 UI and API tests:** missing fields, invalid email and phone, form bypass, API failure, rate limiting, long messages, privacy. 7 run and passed locally; the privacy check (U08) was verified locally against stand-in APIs, since production deliberately doesn't log request bodies.
+- **35 live conversation tests** ([tests/evals.json](tests/evals.json)), covering every category in the brief including prompt injection and confidential-data requests. Each result is recorded with the actual answer in the [testing report](docs/testing-report.md). Run on production on 2026-12-16: 33 passed and 2 failed on the first run; both were fixed and passed on re-test. No case is marked passed until it has been run.
 
 ## Known limitations
 
@@ -176,6 +176,8 @@ _The chat screenshots are local previews with a simulated model reply, taken to 
 - **The website itself is inconsistent** in four places. The bot shows both versions but can't say which is correct.
 - **Thin product data:** 44 products have no description, and many specs exist only in PDFs the bot doesn't read.
 - **Keyword retrieval** can miss very loosely phrased product questions. The bot then asks for a model number.
+- **Occasional unsupported detail:** the open model sometimes adds a small detail not in the product record (seen once in testing). See the testing report.
+- **Speed:** most answers take 2 to 15 seconds; long table answers up to about 40 seconds on NVIDIA's free endpoint.
 - **English-first:** answers can be given in other languages, but the knowledge base is in English.
 
 ## Future improvements
